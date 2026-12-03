@@ -386,6 +386,7 @@ Regardez, priez avec nous et partagez ce lien autour de vous. Une vidéo partag�
   <div class="dbody">
     <div class="stats" id="statsBox"></div>
     <div class="sbars" id="statsDays"></div>
+    <div id="statsGeo"></div>
     <p class="hint" style="margin:0">Chiffres anonymes, comptés par appareil (téléphone, ordinateur). Une famille devant le même écran compte pour un. Visible seulement par l'administrateur.</p>
   </div>
 </dialog>
@@ -508,7 +509,7 @@ const ytt = v => (v && v.ytTitle) || "";
 const sub = it => ytt(it && it.video && vid(it.video));
 const dot = (a,b) => a && b ? a + " · " + b : (a || b);
 let liveYtTitle = "";
-const BUILD = "1796291619";
+const BUILD = "1796332859";
 const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const CATS = {"Prière":"--c-priere","Enseignement":"--c-ens","Formation":"--c-form","Culte":"--c-culte","Jeunesse":"--c-jeun","Radio":"--c-radio"};
 const DAY = 86400, SHORT = 600;
@@ -904,7 +905,19 @@ let lastBeat = "";
 function countVisit(){
   const now = new Date();
   if(!store.get("cefs-seen")){ store.set("cefs-seen","1"); hit("appareils"); }
-  const day = ymd(now); if(store.get("cefs-day") !== day){ store.set("cefs-day", day); hit("jour-" + day); }
+  const day = ymd(now); if(store.get("cefs-day") !== day){ store.set("cefs-day", day); hit("jour-" + day); countPlace(day); }
+}
+/* Localisation approximative (pays, grande ville), une fois par jour et par appareil, comptée sans rien garder de personnel */
+const GEO_COUNTRIES = {CI:"Côte d'Ivoire",BF:"Burkina Faso",ML:"Mali",SN:"Sénégal",GN:"Guinée",TG:"Togo",BJ:"Bénin",NE:"Niger",GH:"Ghana",LR:"Liberia",NG:"Nigeria",CM:"Cameroun",GA:"Gabon",CG:"Congo",CD:"RD Congo",CF:"Centrafrique",TD:"Tchad",MA:"Maroc",TN:"Tunisie",DZ:"Algérie",FR:"France",BE:"Belgique",CH:"Suisse",IT:"Italie",ES:"Espagne",DE:"Allemagne",GB:"Royaume-Uni",CA:"Canada",US:"États-Unis"};
+const GEO_CITIES = ["Abidjan","Yamoussoukro","Bouaké","Daloa","Man","Biankouma","Danané","Zouan-Hounien","Duékoué","Guiglo","San-Pédro","Korhogo","Gagnoa","Divo","Soubré","Abengourou","Odienné","Séguéla","Bondoukou","Touba"];
+const slug = s => String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+async function countPlace(day){
+  try{
+    const r = await fetch("https://get.geojs.io/v1/ip/geo.json", {cache:"no-store"}); const g = await r.json();
+    const cc = GEO_COUNTRIES[g.country_code] ? g.country_code : "XX";
+    hit("pays-" + cc); hit("pays-" + day + "-" + cc);
+    if(cc === "CI"){ const c = GEO_CITIES.find(x => slug(x) === slug(g.city)); const k = c ? slug(c) : "autres"; hit("ville-" + k); hit("ville-" + day + "-" + k); }
+  }catch(_){}
 }
 function heartbeat(){
   if(document.hidden || !watching) return;
@@ -912,7 +925,27 @@ function heartbeat(){
 }
 setInterval(heartbeat, 20000);
 document.addEventListener("visibilitychange", heartbeat);
+async function openGeo(){
+  const box = $("statsGeo"); box.innerHTML = `<p class="hint">Chargement des lieux…</p>`;
+  const day = ymd(new Date()), cc = Object.keys(GEO_COUNTRIES).concat("XX"), cities = GEO_CITIES.map(slug).concat("autres");
+  const name = c => c==="XX" ? "Autres pays" : GEO_COUNTRIES[c], cname = (c,i) => i < GEO_CITIES.length ? GEO_CITIES[i] : "Autres villes";
+  const res = {}, get1 = async k => (await getCount(k)) || 0;
+  async function batch(keys){ for(let i=0; i<keys.length; i+=20){ const part = keys.slice(i,i+20), v = await Promise.all(part.map(get1)); part.forEach((k,j)=>res[k]=v[j]); draw(); if(i+20 < keys.length) await new Promise(r=>setTimeout(r,7000)); } }
+  const table = (title, rows) => rows.length ? `<h4 style="margin:14px 0 6px">${title}</h4><table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="color:var(--muted)"><td></td><td style="text-align:right">Aujourd'hui</td><td style="text-align:right">Total</td></tr>${rows.map(r=>`<tr style="border-top:1px solid var(--line)"><td style="padding:6px 0">${esc(r[0])}</td><td style="text-align:right">${r[1]==null?"…":r[1]}</td><td style="text-align:right;font-weight:700">${r[2]}</td></tr>`).join("")}</table>` : "";
+  let loading = true;
+  function draw(){
+    const rowsP = cc.map(c=>[name(c), res["pays-"+day+"-"+c], res["pays-"+c]]).filter(r=>r[2]>0).sort((a,b)=>b[2]-a[2]);
+    const rowsV = cities.map((c,i)=>[cname(c,i), res["ville-"+day+"-"+c], res["ville-"+c]]).filter(r=>r[2]>0).sort((a,b)=>b[2]-a[2]);
+    box.innerHTML = (table("📍 Pays des téléspectateurs", rowsP) + table("🏙️ Villes de Côte d'Ivoire", rowsV)) + (loading ? `<p class="hint">Chargement des lieux…</p>` : "") || `<p class="hint">Pas encore de lieux : ils s'affichent dès les prochaines visites.</p>`;
+  }
+  await batch(cc.map(c=>"pays-"+c).concat(cities.map(c=>"ville-"+c)));          // totaux d'abord
+  const nz = cc.filter(c=>res["pays-"+c]>0).map(c=>"pays-"+day+"-"+c).concat(cities.filter(c=>res["ville-"+c]>0).map(c=>"ville-"+day+"-"+c));
+  if(nz.length){ await new Promise(r=>setTimeout(r,7000)); await batch(nz); }      // puis aujourd'hui, seulement pour les lieux connus
+  loading = false; draw();
+  if(!box.innerHTML.trim()) box.innerHTML = `<p class="hint">Pas encore de lieux : ils s'affichent dès les prochaines visites.</p>`;
+}
 async function openStats(){
+  setTimeout(openGeo, 300);
   $("statsBox").innerHTML = `<div class="stat"><b>…</b><span>Chargement</span></div>`; $("statsDays").innerHTML = "";
   $("statsDlg").open || $("statsDlg").showModal();
   const now = new Date(), prev = new Date(now - 300000), days = [];
