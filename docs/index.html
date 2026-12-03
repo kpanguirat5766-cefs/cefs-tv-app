@@ -314,7 +314,7 @@ footer{margin-top:48px;color:var(--muted);font-size:14px;border-top:1px solid va
       </div>
       <div class="next"><div class="lbl">Ensuite</div><b id="nextTitle">—</b><span id="nextMeta"></span></div>
       <div class="clock" id="clock"></div>
-      <span style="display:flex;gap:6px;flex-wrap:wrap"><button class="liveadm" id="liveAdm" type="button">🎥 Direct</button><button class="liveadm" id="statsAdm" type="button">📊 Statistiques</button></span>
+      <span style="display:flex;gap:6px;flex-wrap:wrap"><button class="liveadm" id="liveAdm" type="button">🎥 Direct</button><button class="liveadm" id="statsAdm" type="button">📊 Statistiques</button><button class="liveadm" id="addAdm" type="button">➕ Ajouter des vidéos</button></span>
     </aside>
   </div>
 
@@ -367,6 +367,17 @@ Regardez, priez avec nous et partagez ce lien autour de vous. Une vidéo partag�
       <button class="btn primary" type="button" id="liveStart">▶ Diffuser le direct YouTube</button></div>
     <div class="err" id="liveErr" role="alert"></div>
     <p class="hint" id="liveKeyInfo" style="margin:0"></p>
+  </div>
+</dialog>
+
+<dialog id="addDlg" aria-label="Ajouter des vidéos" style="width:min(480px,calc(100vw - 32px))">
+  <div class="dhead"><h3>Ajouter des vidéos</h3><button class="btn small" type="button" data-close>Fermer</button></div>
+  <div class="dbody">
+    <div class="way2"><b>📁 Une vidéo de votre galerie</b><span class="hint">Déposez-la dans le dossier Google Drive « CEFS TV — Vidéos de la galerie » (bouton + puis Importer). Elle apparaît dans la vidéothèque en 15 à 30 minutes, avec le nom du fichier comme titre.</span>
+      <a class="btn primary" id="addFolder" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Ouvrir le dossier</a></div>
+    <div class="way2"><b>📝 Un lien YouTube (ou une vidéo Drive)</b><span class="hint">Ajoutez une ligne au tableau : le lien, le titre, la catégorie (Film, Documentaire, Enseignement ou CEFS TV) et « oui » pour la passer à l'antenne. Prise en compte en 15 minutes environ.</span>
+      <a class="btn primary" id="addSheet" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Ouvrir le tableau</a></div>
+    <p class="hint" style="margin:0">Les vidéos de plus de 15 minutes environ passent mieux par YouTube.</p>
   </div>
 </dialog>
 
@@ -497,7 +508,7 @@ const ytt = v => (v && v.ytTitle) || "";
 const sub = it => ytt(it && it.video && vid(it.video));
 const dot = (a,b) => a && b ? a + " · " + b : (a || b);
 let liveYtTitle = "";
-const BUILD = "1795541624";
+const BUILD = "1796291619";
 const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const CATS = {"Prière":"--c-priere","Enseignement":"--c-ens","Formation":"--c-form","Culte":"--c-culte","Jeunesse":"--c-jeun","Radio":"--c-radio"};
 const DAY = 86400, SHORT = 600;
@@ -915,6 +926,13 @@ async function openStats(){
 }
 $("statsAdm").addEventListener("click", ()=>{ if(isUnlocked()) return openStats(); afterPin = openStats; openPin(state.pin ? "check" : "create"); });
 $("statsRefresh").addEventListener("click", openStats);
+function openAdd(){
+  const A = state.addSpace || {};
+  $("addFolder").href = "https://drive.google.com/drive/folders/" + (A.folder||"");
+  $("addSheet").href = "https://docs.google.com/spreadsheets/d/" + (A.sheet||"") + "/edit";
+  $("addDlg").showModal();
+}
+$("addAdm").addEventListener("click", ()=>{ afterPin = openAdd; openPin(state.pin ? "check" : "create"); });
 
 /* La clé secrète du direct est protégée par le « code du direct » choisi par l'Apôtre */
 async function unlockLiveKey(code){
