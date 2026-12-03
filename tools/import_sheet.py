@@ -10,7 +10,7 @@ cfg = d.get("addSpace") or {}
 SHEET, FOLDER = cfg.get("sheet"), cfg.get("folder")
 done = set(cfg.get("done", []))
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0 Safari/537.36"}
-log, changed = [], False
+log, changed, status = [], False, []
 
 def get(url, binary=False):
     r = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
@@ -86,6 +86,7 @@ def add_video(link, title, cat, on_air):
 if SHEET:
     try:
         rows = list(csv.reader(io.StringIO(get(f"https://docs.google.com/spreadsheets/d/{SHEET}/export?format=csv"))))
+        status = [f"Tableau lu : {max(0, len(rows)-1)} ligne(s)"]
         for r in rows[1:]:
             r = (r + ["", "", "", ""])[:4]
             link = r[0].strip()
@@ -101,6 +102,7 @@ if SHEET:
 if FOLDER:
     try:
         html = get(f"https://drive.google.com/embeddedfolderview?id={FOLDER}")
+        status.append(f"Dossier lu : {html.count('flip-entry-title')} fichier(s)")
         for fid, name in re.findall(r'href="https://drive\.google\.com/file/d/([\w-]+)/view[^"]*"[^>]*>.*?<div class="flip-entry-title">([^<]+)</div>', html, re.S):
             key = "drive:" + fid
             if key in done: continue
@@ -115,6 +117,7 @@ if FOLDER:
 if changed or sorted(done) != sorted(cfg.get("done", [])):
     cfg["done"] = sorted(done); d["addSpace"] = cfg; d["rev"] = int(time.time() * 1000)
     json.dump(d, open(DATA, "w", encoding="utf-8"), ensure_ascii=False)
+open("tools/import-sheet-etat.txt", "w", encoding="utf-8").write(" · ".join(status) + "\n")
 if log:
     open(LOG, "w", encoding="utf-8").write(time.strftime("%d/%m/%Y %H:%M UTC\n", time.gmtime()) + "\n".join(log) + "\n")
 print("\n".join(log) or "rien de nouveau")
