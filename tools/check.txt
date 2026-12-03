@@ -1,6 +1,0 @@
-GET {"value":0}
-INFO {"exists":true,"expires_in":14514586,"expires_str":"4031h49m46s","full_key":"K:cefstv-kpan:direct-9a45bbbc1747","is_genuine":false,"value":0}
-GEOJS HTTP/2 200 
-access-control-allow-origin: *
-{"accuracy":20,"area_code":"0","asn":8075,"city":"Cheyenne","continent_code":"NA","country":"United States","country_code":"US","country_code3":"USA","ip":"13.71.233.251","latitude":"41.1437","longitude":"-104.8117","organization":"AS8075 Microsoft Corporation","organization_name":"Microsoft Corporation","region":"Wyoming","timezone":"America\/Denver"}
-CREATE-TEST {"admin_key":"…","key":"test-999930087","namespace":"cefstv-kpan","value":0}
