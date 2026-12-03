@@ -11,6 +11,7 @@ jobs:
           K=$(python3 -c "import json;print(json.load(open('docs/data/tv.json'))['liveKey'])")
           { echo "GET $(curl -s -m 20 https://abacus.jasoncameron.dev/get/cefstv-kpan/$K)";
             echo "INFO $(curl -s -m 20 https://abacus.jasoncameron.dev/info/cefstv-kpan/$K)";
+            echo "GEOJS $(curl -s -m 20 -i -H 'Origin: https://kpanguirat5766-cefs.github.io' https://get.geojs.io/v1/ip/geo.json | grep -i -E '^HTTP|access-control-allow-origin|country_code' | tr -d '\r' | head -3)";
             echo "CREATE-TEST $(curl -s -m 20 "https://abacus.jasoncameron.dev/create/cefstv-kpan/test-$RANDOM$RANDOM?initializer=0" | sed 's/"admin_key":"[^"]*"/"admin_key":"…"/')"; } > tools/check.txt
           git config user.name "CEFS TV"; git config user.email "actions@users.noreply.github.com"
           git add tools/check.txt; git commit -m check && git pull --rebase -q && git push
