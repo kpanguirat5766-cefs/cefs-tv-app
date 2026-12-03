@@ -509,7 +509,7 @@ const ytt = v => (v && v.ytTitle) || "";
 const sub = it => ytt(it && it.video && vid(it.video));
 const dot = (a,b) => a && b ? a + " · " + b : (a || b);
 let liveYtTitle = "";
-const BUILD = "1796332859";
+const BUILD = "1796333171";
 const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const CATS = {"Prière":"--c-priere","Enseignement":"--c-ens","Formation":"--c-form","Culte":"--c-culte","Jeunesse":"--c-jeun","Radio":"--c-radio"};
 const DAY = 86400, SHORT = 600;
@@ -905,7 +905,8 @@ let lastBeat = "";
 function countVisit(){
   const now = new Date();
   if(!store.get("cefs-seen")){ store.set("cefs-seen","1"); hit("appareils"); }
-  const day = ymd(now); if(store.get("cefs-day") !== day){ store.set("cefs-day", day); hit("jour-" + day); countPlace(day); }
+  const day = ymd(now); if(store.get("cefs-day") !== day){ store.set("cefs-day", day); hit("jour-" + day); }
+  if(store.get("cefs-geo-day") !== day) countPlace(day);   // lieu compté une fois par jour, séparément
 }
 /* Localisation approximative (pays, grande ville), une fois par jour et par appareil, comptée sans rien garder de personnel */
 const GEO_COUNTRIES = {CI:"Côte d'Ivoire",BF:"Burkina Faso",ML:"Mali",SN:"Sénégal",GN:"Guinée",TG:"Togo",BJ:"Bénin",NE:"Niger",GH:"Ghana",LR:"Liberia",NG:"Nigeria",CM:"Cameroun",GA:"Gabon",CG:"Congo",CD:"RD Congo",CF:"Centrafrique",TD:"Tchad",MA:"Maroc",TN:"Tunisie",DZ:"Algérie",FR:"France",BE:"Belgique",CH:"Suisse",IT:"Italie",ES:"Espagne",DE:"Allemagne",GB:"Royaume-Uni",CA:"Canada",US:"États-Unis"};
@@ -914,6 +915,8 @@ const slug = s => String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").
 async function countPlace(day){
   try{
     const r = await fetch("https://get.geojs.io/v1/ip/geo.json", {cache:"no-store"}); const g = await r.json();
+    if(!g || !g.country_code) return;
+    store.set("cefs-geo-day", day);
     const cc = GEO_COUNTRIES[g.country_code] ? g.country_code : "XX";
     hit("pays-" + cc); hit("pays-" + day + "-" + cc);
     if(cc === "CI"){ const c = GEO_CITIES.find(x => slug(x) === slug(g.city)); const k = c ? slug(c) : "autres"; hit("ville-" + k); hit("ville-" + day + "-" + k); }
