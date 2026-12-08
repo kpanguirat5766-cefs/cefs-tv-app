@@ -28,7 +28,8 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        // Toujours la dernière version du site quand il y a Internet
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -50,7 +51,7 @@ public class MainActivity extends Activity {
             }
         });
         if (state != null) web.restoreState(state);
-        else web.loadUrl(SITE);
+        else web.loadUrl(SITE + "?v=" + System.currentTimeMillis());
     }
 
     private void fallback(WebView v) {
@@ -65,6 +66,24 @@ public class MainActivity extends Activity {
         if (HOST.equals(uri.getHost())) return false;
         try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception e) { }
         return true;
+    }
+
+    private long pausedAt = 0;
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        pausedAt = System.currentTimeMillis();
+    }
+
+    // Retour dans l'application après plus de 30 minutes : recharger la dernière version
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (pausedAt > 0 && System.currentTimeMillis() - pausedAt > 30 * 60 * 1000L) {
+            offline = false;
+            web.loadUrl(SITE + "?v=" + System.currentTimeMillis());
+        }
     }
 
     @Override
