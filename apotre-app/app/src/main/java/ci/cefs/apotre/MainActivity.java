@@ -20,6 +20,7 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -38,6 +39,8 @@ public class MainActivity extends Activity {
     // Liens externes (WhatsApp, téléphone...) : ouverts dans l'application adaptée
     private boolean open(Uri uri) {
         if ("file".equals(uri.getScheme())) return false;
+        // CEFS TV s'ouvre dans l'application (touche Retour pour revenir au site)
+        if ("kpanguirat5766-cefs.github.io".equals(uri.getHost())) return false;
         try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception e) { }
         return true;
     }

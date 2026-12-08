@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Apôtre Guirat Kpan</title>
-<meta name="claude:search" content="Site personnel d'un apôtre, auteur et fondateur d'un centre d'évangélisation : biographie, ministère, catalogue de livres, accès direct à la radio et à la télévision en ligne, médias, horaires des cultes et contact. Le visiteur parcourt les ouvrages, filtre le catalogue et commande par WhatsApp. Grandes bandes lie-de-vin et blanches, lumière d'aube dorée, titres à empattements.">
+<meta name="claude:search" content="Site personnel d'un apôtre, auteur et fondateur d'un centre d'évangélisation : biographie, ministère, catalogue de livres, lecteur de radio en direct intégré, accès à la télévision en ligne, médias, horaires des cultes et contact. Le visiteur parcourt les ouvrages, filtre le catalogue et commande par WhatsApp. Grandes bandes lie-de-vin et blanches, lumière d'aube dorée, titres à empattements.">
 <link rel="icon" type="image/png" href="icone.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <meta name="theme-color" content="#5a1634">
@@ -75,7 +75,7 @@ a{color:inherit}html{scroll-padding-top:72px;scroll-behavior:smooth}
     </div>
     <div class="live">
       <a href="https://kpanguirat5766-cefs.github.io/cefs-tv-app/" target="_blank" rel="noopener"><span class="dot"></span>CEFS TV en direct</a>
-      <a href="https://link.radioking.com/lavoixdubonberger" target="_blank" rel="noopener"><span class="dot"></span>Radio La Voix du Bon Berger</a>
+      <a class="radio-btn" href="https://link.radioking.com/lavoixdubonberger" target="_blank" rel="noopener"><span class="dot"></span>Radio La Voix du Bon Berger</a>
     </div>
   </div>
   <div class="scene">
@@ -210,7 +210,7 @@ a{color:inherit}html{scroll-padding-top:72px;scroll-behavior:smooth}
   <p class="lead">Suivez l'apôtre Guirat Kpan à la radio, à la télévision et à travers ses applications.</p>
   <div class="media">
     <div class="mcard"><svg viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="#5a1634"/><rect x="12" y="16" width="32" height="22" rx="3" fill="none" stroke="#f2a516" stroke-width="3"/><path d="M25 22v10l8-5Z" fill="#f2a516"/><path d="M20 44h16" stroke="#f2a516" stroke-width="3" stroke-linecap="round"/></svg><h3>CEFS TV</h3><p>Émissions, prédications, documentaires et films chrétiens diffusés en continu, 24 h/24.</p><a class="btn" href="https://kpanguirat5766-cefs.github.io/cefs-tv-app/" target="_blank" rel="noopener">Regarder CEFS TV</a></div>
-    <div class="mcard"><svg viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="#5a1634"/><circle cx="28" cy="30" r="5" fill="#f2a516"/><path d="M18 20a14 14 0 0 0 0 20M38 20a14 14 0 0 1 0 20M13 15a21 21 0 0 0 0 30M43 15a21 21 0 0 1 0 30" fill="none" stroke="#f2a516" stroke-width="3" stroke-linecap="round"/></svg><h3>La Voix du Bon Berger</h3><p>La radio du ministère : la Parole, la louange et la prière à écouter partout.</p><a class="btn" href="https://link.radioking.com/lavoixdubonberger" target="_blank" rel="noopener">Écouter la radio</a></div>
+    <div class="mcard"><svg viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="#5a1634"/><circle cx="28" cy="30" r="5" fill="#f2a516"/><path d="M18 20a14 14 0 0 0 0 20M38 20a14 14 0 0 1 0 20M13 15a21 21 0 0 0 0 30M43 15a21 21 0 0 1 0 30" fill="none" stroke="#f2a516" stroke-width="3" stroke-linecap="round"/></svg><h3>La Voix du Bon Berger</h3><p>La radio du ministère : la Parole, la louange et la prière à écouter partout.</p><a class="btn radio-btn" href="https://link.radioking.com/lavoixdubonberger" target="_blank" rel="noopener">Écouter la radio</a></div>
     <div class="mcard"><svg viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="#5a1634"/><rect x="19" y="10" width="18" height="36" rx="4" fill="none" stroke="#f2a516" stroke-width="3"/><circle cx="28" cy="40" r="2" fill="#f2a516"/></svg><h3>Applications</h3><p>Bible CEFS, Promesses de Dieu, Librairie CEFS : le ministère dans votre téléphone.</p></div>
   </div>
 </div></section>
@@ -261,6 +261,22 @@ a{color:inherit}html{scroll-padding-top:72px;scroll-behavior:smooth}
   <div>© <span id="yr"></span> Centre d'Évangélisation et de Formation Sociale</div>
 </div></footer>
 
+<style>
+.player{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);z-index:20;width:min(560px,calc(100% - 24px));background:#2a0816;color:#fff;border:1px solid rgba(242,165,22,.5);border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.4);transition:transform .3s}
+.player.on{transform:translate(-50%,0)}
+.player button{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--gold);color:#3a0d20;cursor:pointer;display:grid;place-items:center}
+.player svg{width:20px;height:20px}
+.player .t{flex:1;line-height:1.3}.player .t b{display:block;font-size:16px}.player .t span{font-size:14px;color:#e9cfda}
+.player .t a{color:var(--gold)}
+.player .x{width:40px;height:40px;background:transparent;color:#e9cfda;font-size:22px}
+</style>
+<div class="player" id="player" role="region" aria-label="Radio">
+  <button type="button" id="pp" aria-label="Lecture"></button>
+  <div class="t"><b>La Voix du Bon Berger</b><span id="st">Radio en direct</span></div>
+  <button type="button" class="x" id="px" aria-label="Fermer la radio">×</button>
+</div>
+<audio id="radio" preload="none"></audio>
+
 <script>
 {
 const B=[
@@ -282,6 +298,20 @@ const draw=()=>{const t=q.value.trim().toLowerCase();
 q.addEventListener("input",draw);
 document.querySelectorAll(".bar button").forEach(b=>b.addEventListener("click",()=>{f=b.dataset.f;document.querySelectorAll(".bar button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()}));
 draw();document.getElementById("yr").textContent=new Date().getFullYear();
+const STREAM="https://play.radioking.io/lavoixdubonberger",LINK="https://link.radioking.com/lavoixdubonberger";
+const au=document.getElementById("radio"),pl=document.getElementById("player"),pp=document.getElementById("pp"),st=document.getElementById("st");
+const PLAY='<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7Z" fill="currentColor"/></svg>',PAUSE='<svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z" fill="currentColor"/></svg>';
+const ui=(on,msg)=>{pp.innerHTML=on?PAUSE:PLAY;pp.setAttribute("aria-label",on?"Pause":"Lecture");st.textContent=msg};
+const fail=()=>{ui(false,"");st.innerHTML='Lecture impossible ici. <a href="'+LINK+'" target="_blank" rel="noopener">Écouter sur RadioKing</a>'};
+const start=()=>{pl.classList.add("on");ui(true,"Connexion…");au.src=STREAM+"?t="+Date.now();const p=au.play();if(p)p.catch(fail)};
+const stop=()=>{au.pause();au.removeAttribute("src");au.load();ui(false,"En pause")};
+au.addEventListener("playing",()=>ui(true,"En direct"));
+au.addEventListener("waiting",()=>{if(!au.paused)st.textContent="Chargement…"});
+au.addEventListener("error",()=>{if(au.getAttribute("src"))fail()});
+document.querySelectorAll(".radio-btn").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();if(au.paused||!au.getAttribute("src"))start();else pl.classList.add("on")}));
+pp.addEventListener("click",()=>{if(au.paused||!au.getAttribute("src"))start();else stop()});
+document.getElementById("px").addEventListener("click",()=>{stop();pl.classList.remove("on")});
+ui(false,"Radio en direct");
 }
 </script>
 </body>
