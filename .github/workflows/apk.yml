@@ -6,6 +6,8 @@ on:
     paths-ignore:
       - "docs/**"
       - "desktop/**"
+      - "apotre-app/**"
+      - ".github/workflows/apotre-apk.yml"
       - ".github/workflows/pc.yml"
   workflow_dispatch:
     inputs:

@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+
+def vc = (project.findProperty('apotre.versionCode') ?: '1').toInteger()
+
+android {
+    namespace 'ci.cefs.apotre'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ci.cefs.apotre'
+        minSdk 21
+        targetSdk 35
+        versionCode vc
+        versionName "1.${vc}"
+    }
+    signingConfigs {
+        release {
+            storeFile file('apotre.jks')
+            storePassword 'Apotre2026!'
+            keyAlias 'apotre'
+            keyPassword 'Apotre2026!'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

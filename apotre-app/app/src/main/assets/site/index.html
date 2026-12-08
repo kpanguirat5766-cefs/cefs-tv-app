@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apôtre Guirat Kpan</title>
+<meta name="claude:search" content="Site personnel d'un apôtre, auteur et fondateur d'un centre d'évangélisation : biographie, ministère, catalogue de livres, médias, horaires des cultes et contact. Le visiteur parcourt les ouvrages, filtre le catalogue et commande par WhatsApp. Grandes bandes lie-de-vin et blanches, lumière d'aube dorée, titres à empattements.">
+<link rel="icon" type="image/png" href="icone.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#5a1634">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chaleureux, solennel, pastoral — un ministère qui accueille.
+   IDEA: le frontispice d'un livre de l'auteur, ouvert à l'aube.
+   PICTURE: portrait encadré devant un lever de soleil aux rayons dorés sur des collines.
+   COLOUR and TYPE: lie-de-vin dominant, blanc, accent safran ; Playfair Display + Source Sans 3.
+   LAYOUT: bandes pleine largeur alternées, du menu au pied de page. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140a10);--ink:light-dark(#2a1520,#f4e9ee);--soft:light-dark(#6e5562,#c9b3bf);--wine:#5a1634;--wine2:#7a2147;--gold:#f2a516;--line:light-dark(#ecdfe5,#3a2230);--card:light-dark(#fbf6f8,#1e1018)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(30px,4.4vw,46px)}h3{font-size:22px}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--soft);max-width:65ch}
+a{color:inherit}html{scroll-padding-top:72px;scroll-behavior:smooth}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid transparent}
+.btn.gold{background:var(--gold);color:#3a0d20}.btn.ghost{border-color:currentColor}
+.btn:focus-visible,a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:10;background:var(--wine);color:#fff;padding:0 max(5vw,16px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.brand{font-family:"Playfair Display",serif;font-size:20px;font-weight:700;text-decoration:none}
+.brand span{color:var(--gold)}
+.nav{display:flex;gap:4px;overflow-x:auto;flex-wrap:nowrap}
+.nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+.nav a:hover{background:rgba(255,255,255,.12)}
+@media(max-width:860px){.top .wrap{padding:8px 0}.nav{width:100%}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#accueil">Apôtre <span>Guirat Kpan</span></a>
+  <nav class="nav" aria-label="Menu principal">
+    <a href="#biographie">Biographie</a><a href="#ministere">Ministère</a><a href="#ouvrages">Ouvrages</a><a href="#enseignements">Enseignements</a><a href="#medias">Médias</a><a href="#cultes">Cultes</a><a href="#contact">Contact</a>
+  </nav>
+</div></header>
+
+<style>
+.hero{background:var(--wine);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(40px,6vw,64px)}.hero h1 span{display:block;color:var(--gold);font-size:.5em;margin-bottom:.3em}
+.hero p{font-size:19px;color:#f3dbe5;max-width:52ch}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.scene{position:relative;aspect-ratio:1/1;max-height:560px;width:100%}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.rays{transform-origin:240px 300px;animation:turn 60s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}
+.portrait{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:52%;aspect-ratio:4/5;border-radius:50% 50% 14px 14px;border:6px solid var(--gold);background:linear-gradient(160deg,#8a2b55,#3d0e22);box-shadow:0 24px 50px rgba(0,0,0,.4);display:grid;place-items:center;overflow:hidden}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.portrait b{font-family:"Playfair Display",serif;font-size:clamp(48px,9vw,96px);color:#ffe2a8}
+.portrait small{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:13px;color:#f3dbe5}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.scene{max-width:440px;margin:0 auto}}
+</style>
+<section class="band hero" id="accueil"><div class="wrap">
+  <div>
+    <h1><span>Bienvenue sur le site de</span>l'apôtre Guirat Kpan</h1>
+    <p>Auteur, enseignant de la Parole et fondateur du Centre d'Évangélisation et de Formation Sociale (CEFS) à Biankouma. Annoncer l'Évangile qui guérit et libère, former des hommes et des femmes pour transformer leur génération.</p>
+    <div class="acts">
+      <a class="btn gold" href="#ouvrages">Découvrir les ouvrages</a>
+      <a class="btn ghost" href="#cultes">Venir au culte</a>
+    </div>
+  </div>
+  <div class="scene">
+    <svg viewBox="0 0 480 480" aria-hidden="true">
+      <defs>
+        <radialGradient id="sun" cx="50%" cy="62%" r="55%"><stop offset="0" stop-color="#ffd36b"/><stop offset=".35" stop-color="#f2a516" stop-opacity=".75"/><stop offset="1" stop-color="#5a1634" stop-opacity="0"/></radialGradient>
+        <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a2b55"/><stop offset="1" stop-color="#3d0e22"/></linearGradient>
+        <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1029"/><stop offset="1" stop-color="#25060f"/></linearGradient>
+        <path id="ray" d="M240 300 L232 20 L248 20 Z" fill="#ffd36b" opacity=".18"/>
+      </defs>
+      <circle cx="240" cy="300" r="260" fill="url(#sun)"/>
+      <g class="rays">
+        <use href="#ray"/><use href="#ray" transform="rotate(30 240 300)"/><use href="#ray" transform="rotate(60 240 300)"/><use href="#ray" transform="rotate(90 240 300)"/><use href="#ray" transform="rotate(120 240 300)"/><use href="#ray" transform="rotate(150 240 300)"/><use href="#ray" transform="rotate(180 240 300)"/><use href="#ray" transform="rotate(210 240 300)"/><use href="#ray" transform="rotate(240 240 300)"/><use href="#ray" transform="rotate(270 240 300)"/><use href="#ray" transform="rotate(300 240 300)"/><use href="#ray" transform="rotate(330 240 300)"/>
+      </g>
+      <path d="M0 380 Q120 320 240 360 T480 340 V480 H0Z" fill="url(#h1)"/>
+      <path d="M0 420 Q160 380 300 415 T480 400 V480 H0Z" fill="url(#h2)"/>
+      <path d="M150 455 Q240 430 240 445 Q240 430 330 455 L330 468 Q240 445 240 460 Q240 445 150 468Z" fill="#fff4dc"/>
+      <path d="M240 445 V460" stroke="#c98c1a" stroke-width="2"/>
+    </svg>
+    <div class="portrait"><img src="apotre.jpg" alt="L'apôtre Guirat Kpan en prédication" width="480" height="600"></div>
+  </div>
+</div></section>
+
+<style>
+.bio .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,5vw,72px)}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.facts li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.facts b{display:block;font-size:14px;color:var(--wine2)}:root[data-theme=dark] .facts b{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .facts b{color:var(--gold)}}
+@media(max-width:760px){.bio .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band bio" id="biographie"><div class="wrap">
+  <div>
+    <h2>Biographie</h2>
+    <ul class="facts">
+      <li><b>Appel</b>Apôtre, serviteur de Dieu et prédicateur de l'Évangile</li>
+      <li><b>Fondation</b>Centre d'Évangélisation et de Formation Sociale (CEFS)</li>
+      <li><b>Édition</b>Fondateur des Éditions CEFS, auteur de nombreux ouvrages</li>
+      <li><b>Lieu</b>Biankouma, quartier SODEFOR, Côte d'Ivoire</li>
+    </ul>
+  </div>
+  <div>
+    <p>L'apôtre Guirat Kpan consacre sa vie à l'annonce de l'Évangile, à l'enseignement biblique et à la formation de serviteurs et de servantes de Dieu. À travers le CEFS, il conduit un ministère d'évangélisation, de prière, de délivrance et de formation sociale, pour que la foi transforme la vie des personnes, des familles et des communautés.</p>
+    <p>Écrivain prolifique, il met ses enseignements à la portée de tous à travers les Éditions CEFS : des livres sur la foi, la prédication, la prière, la sanctification et le Royaume de Dieu, disponibles en version papier et en PDF.</p>
+    <p>Sa voix porte aussi au-delà de Biankouma grâce à la radio <em>La Voix du Bon Berger</em> et à la chaîne <em>CEFS TV</em>, qui diffusent émissions, prédications, documentaires et films chrétiens.</p>
+  </div>
+</div></section>
+
+<style>
+.min{background:var(--card);border-block:1px solid var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:28px}
+.pill{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px}
+.pill svg{width:44px;height:44px;margin-bottom:10px}
+.pill p{margin:0;color:var(--soft)}
+</style>
+<section class="band min" id="ministere"><div class="wrap">
+  <h2>Le ministère CEFS</h2>
+  <p class="lead">Le Centre d'Évangélisation et de Formation Sociale unit la proclamation de l'Évangile et l'édification de toute la personne.</p>
+  <div class="grid3">
+    <div class="pill"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#5a1634"/><path d="M22 10v24M14 18h16" stroke="#f2a516" stroke-width="3.5" stroke-linecap="round"/></svg><h3>Évangélisation</h3><p>Annoncer le salut en Jésus-Christ, dans les villes et les villages.</p></div>
+    <div class="pill"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#5a1634"/><path d="M12 30V15q5-3 10 0 5-3 10 0v15q-5-3-10 0-5-3-10 0Z" fill="#f2a516"/></svg><h3>Formation</h3><p>Former pour transformer : enseignement biblique, prédication et direction des cultes.</p></div>
+    <div class="pill"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#5a1634"/><path d="M22 32s-10-6-10-13a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 7-10 13-10 13Z" fill="#f2a516"/></svg><h3>Prière et délivrance</h3><p>Consultation spirituelle, intercession et accompagnement des familles.</p></div>
+    <div class="pill"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#5a1634"/><circle cx="16" cy="18" r="4" fill="#f2a516"/><circle cx="28" cy="18" r="4" fill="#f2a516"/><path d="M9 32q7-9 13-2 6-7 13 2Z" fill="#f2a516"/></svg><h3>Action sociale</h3><p>Une foi qui se vit au service de la communauté et de ses besoins.</p></div>
+  </div>
+</div></section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:24px 0}
+.bar input{flex:1 1 240px;min-height:46px;font:inherit;font-size:16px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink)}
+.bar button{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px}
+.book{display:flex;flex-direction:column;gap:10px}
+.cover{aspect-ratio:3/4;border-radius:4px 10px 10px 4px;padding:18px 16px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 8px 0 0 rgba(0,0,0,.22),0 12px 24px rgba(40,8,20,.25)}
+.cover strong{font-family:"Playfair Display",serif;font-size:21px;line-height:1.15}
+.cover small{font-size:13px;opacity:.9}
+.price{display:flex;justify-content:space-between;gap:8px;font-size:15px;white-space:nowrap}
+.price span{color:var(--soft)}
+.book a{min-height:44px;justify-content:center;background:var(--wine);color:#fff}
+.empty{color:var(--soft);padding:24px 0}
+.note{font-size:14px;color:var(--soft);margin-top:18px}
+</style>
+<section class="band" id="ouvrages"><div class="wrap">
+  <h2>Les ouvrages</h2>
+  <p class="lead">Livres papier livrés en 3 à 5 jours ouvrés selon la distance. Versions PDF à 40 % du prix papier. Commande et paiement par Mobile Money (Orange Money, Wave) via WhatsApp.</p>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Rechercher un livre…" aria-label="Rechercher un livre">
+    <button type="button" data-f="tous" aria-pressed="true">Tous</button>
+    <button type="button" data-f="foi">Foi et Royaume</button>
+    <button type="button" data-f="ministere">Ministère</button>
+    <button type="button" data-f="priere">Prière et sainteté</button>
+  </div>
+  <div class="books" id="books"></div>
+  <p class="note">Prix en FCFA. Les titres sans prix indiqué sont disponibles sur demande.</p>
+</div></section>
+
+<style>
+.ens{background:var(--wine);color:#fff}
+.ens .lead{color:#f3dbe5}
+.verse{font-family:"Playfair Display",serif;font-size:clamp(24px,3.4vw,36px);line-height:1.25;max-width:30ch;margin:8px 0 6px}
+.verse+small{color:var(--gold);font-weight:700}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:36px}
+.topics div{border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:18px}
+.topics b{color:var(--gold)}
+</style>
+<section class="band ens" id="enseignements"><div class="wrap">
+  <h2>Enseignements</h2>
+  <p class="verse">« Car auprès de toi est la source de la vie ; par ta lumière nous voyons la lumière. »</p>
+  <small>Psaume 36:10</small>
+  <div class="topics">
+    <div><b>La sainteté au quotidien</b><br>Marcher dans la sainteté, une vie transformée jour après jour.</div>
+    <div><b>Jésus et Nicodème</b><br>La nouvelle naissance expliquée à partir de Jean 3.</div>
+    <div><b>La prière et la délivrance</b><br>Prier pour les familles, la jeunesse, les femmes et les travailleurs.</div>
+    <div><b>Les grandes questions</b><br>La rébellion de Lucifer et le combat spirituel à la lumière des Écritures.</div>
+  </div>
+</div></section>
+
+<style>
+.media{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:28px}
+.mcard{border:1px solid var(--line);border-radius:20px;padding:26px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.mcard svg{width:56px;height:56px}
+.mcard p{margin:0;color:var(--soft);flex:1}
+</style>
+<section class="band" id="medias"><div class="wrap">
+  <h2>Médias</h2>
+  <p class="lead">Suivez l'apôtre Guirat Kpan à la radio, à la télévision et à travers ses applications.</p>
+  <div class="media">
+    <div class="mcard"><svg viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="#5a1634"/><rect x="12" y="16" width="32" height="22" rx="3" fill="none" stroke="#f2a516" stroke-width="3"/><path d="M25 22v10l8-5Z" fill="#f2a516"/><path d="M20 44h16" stroke="#f2a516" stroke-width="3" stroke-linecap="round"/></svg><h3>CEFS TV</h3><p>Émissions, prédications, documentaires et films chrétiens diffusés en continu, 24 h/24.</p></div>
+    <div class="mcard"><svg viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="#5a1634"/><circle cx="28" cy="30" r="5" fill="#f2a516"/><path d="M18 20a14 14 0 0 0 0 20M38 20a14 14 0 0 1 0 20M13 15a21 21 0 0 0 0 30M43 15a21 21 0 0 1 0 30" fill="none" stroke="#f2a516" stroke-width="3" stroke-linecap="round"/></svg><h3>La Voix du Bon Berger</h3><p>La radio du ministère : la Parole, la louange et la prière à écouter partout.</p></div>
+    <div class="mcard"><svg viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="#5a1634"/><rect x="19" y="10" width="18" height="36" rx="4" fill="none" stroke="#f2a516" stroke-width="3"/><circle cx="28" cy="40" r="2" fill="#f2a516"/></svg><h3>Applications</h3><p>Bible CEFS, Promesses de Dieu, Librairie CEFS : le ministère dans votre téléphone.</p></div>
+  </div>
+</div></section>
+
+<style>
+.cultes{background:var(--card);border-block:1px solid var(--line)}
+.cultes .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:start}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:grid;grid-template-columns:8.5em 1fr;gap:16px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--line)}
+.sched time{font-family:"Playfair Display",serif;font-size:clamp(30px,4vw,42px);font-weight:700;color:var(--wine2);white-space:nowrap}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sched time{color:var(--gold)}}
+:root[data-theme=dark] .sched time{color:var(--gold)}
+.sched b{font-size:19px}
+@media(max-width:760px){.cultes .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band cultes" id="cultes"><div class="wrap">
+  <div>
+    <h2>Les cultes</h2>
+    <p class="lead">Venez adorer avec nous au CEFS, à Biankouma, quartier SODEFOR. Tous sont les bienvenus.</p>
+  </div>
+  <ul class="sched">
+    <li><time>19 h 00</time><div><b>Mardi</b><br><span class="lead">Culte en semaine</span></div></li>
+    <li><time>19 h 00</time><div><b>Vendredi</b><br><span class="lead">Culte en semaine</span></div></li>
+    <li><time>8 h 30</time><div><b>Dimanche</b><br><span class="lead">Culte dominical</span></div></li>
+  </ul>
+</div></section>
+
+<style>
+.contact .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;align-items:start}
+.cbox{border:1px solid var(--line);border-radius:20px;padding:24px}
+.cbox .big{font-size:clamp(22px,3vw,28px);font-weight:700;white-space:nowrap}
+.cbox a.btn{margin-top:12px;background:#1f8a4c;color:#fff}
+</style>
+<section class="band contact" id="contact"><div class="wrap">
+  <div><h2>Contact</h2><p class="lead">Pour une prière, une consultation spirituelle, une invitation ou la commande d'un livre, écrivez ou appelez.</p></div>
+  <div class="cbox"><h3>Téléphone et WhatsApp</h3><div class="big">+225 07 09 17 63 53</div>
+    <a class="btn" href="https://wa.me/2250709176353?text=Bonjour%20Ap%C3%B4tre%2C%20je%20vous%20contacte%20depuis%20votre%20site." target="_blank" rel="noopener">Écrire sur WhatsApp</a></div>
+  <div class="cbox"><h3>Adresse</h3><div class="big">Biankouma</div><p class="lead">Quartier SODEFOR, Côte d'Ivoire<br>Centre d'Évangélisation et de Formation Sociale</p></div>
+</div></section>
+
+<style>
+.foot{background:#2a0816;color:#e9cfda;padding:36px max(5vw,16px);font-size:15px}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+.foot b{color:var(--gold);font-family:"Playfair Display",serif;font-size:19px}
+</style>
+<footer class="foot"><div class="wrap">
+  <div><b>Apôtre Guirat Kpan</b><br>CEFS · Éditions CEFS · Biankouma</div>
+  <div>© <span id="yr"></span> Centre d'Évangélisation et de Formation Sociale</div>
+</div></footer>
+
+<script>
+{
+const B=[
+["À la Lumière de la Foi",5000,"foi","#5a1634"],["Les 66 Témoins du Christ",7000,"foi","#2f3e7a"],["L'Appel Final",3000,"foi","#7a2147"],
+["Évangélisation : Mission, puissance et salut des âmes",3000,"ministere","#0f5c56"],["Le Ministère de la Prédication et de la Direction des Cultes",6000,"ministere","#3d0e22"],
+["Ecclésiaste",3000,"foi","#6b4a12"],["L'Accomplissement Final",3000,"foi","#47195e"],["Les Sept Lampes de la Sagesse",3000,"foi","#8a5a0f"],
+["L'Évangile qui Guérit et Libère",3000,"ministere","#9b2335"],["Marcher avec Jésus",3000,"priere","#1d5a7a"],["Néhémie",2500,"ministere","#5c3a1c"],
+["Oindre pour Conquérir",2500,"ministere","#7a2147"],["Puissance et Impact de la Prière",3000,"priere","#2b4d2b"],["Royaume Céleste",3000,"foi","#283a6e"],
+["Tes Montagnes s'Écroulent",4000,"foi","#5a1634"],["Former pour Transformer",0,"ministere","#3d4a5c"],["Mon Bon Berger",0,"foi","#4d6b2b"],["Marcher dans la Sainteté",0,"priere","#6e1f3c"]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n.toLocaleString("fr-FR").replace(/ | /g," ")+" FCFA";
+const el=document.getElementById("books"),q=document.getElementById("q");let f="tous";
+const draw=()=>{const t=q.value.trim().toLowerCase();
+ const L=B.filter(b=>(f==="tous"||b[2]===f)&&b[0].toLowerCase().includes(t));
+ el.innerHTML=L.length?L.map(b=>{const msg=encodeURIComponent("Bonjour, je souhaite commander le livre « "+b[0]+" » de l'apôtre Guirat Kpan.");
+  return `<article class="book"><div class="cover" style="background:linear-gradient(160deg,${b[3]},#1a0610)"><small>Éditions CEFS</small><strong>${esc(b[0])}</strong><small>Apôtre Guirat Kpan</small></div>
+  <div class="price">${b[1]?`<b>${fmt(b[1])}</b><span>PDF ${fmt(Math.round(b[1]*.4))}</span>`:`<span>Prix sur demande</span>`}</div>
+  <a class="btn" href="https://wa.me/2250709176353?text=${msg}" target="_blank" rel="noopener">Commander</a></article>`}).join(""):`<p class="empty">Aucun livre ne correspond à « ${esc(q.value)} ».</p>`};
+q.addEventListener("input",draw);
+document.querySelectorAll(".bar button").forEach(b=>b.addEventListener("click",()=>{f=b.dataset.f;document.querySelectorAll(".bar button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()}));
+draw();document.getElementById("yr").textContent=new Date().getFullYear();
+}
+</script>
+</body>
+</html>
