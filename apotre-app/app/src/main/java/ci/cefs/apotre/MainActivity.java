@@ -4,13 +4,20 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
+    // Le site en ligne : toute modification publiée ici apparaît dans l'application sans réinstallation.
+    private static final String SITE = "https://kpanguirat5766-cefs.github.io/cefs-tv-app/apotre/";
+    // Copie enregistrée dans l'application, utilisée sans connexion.
+    private static final String LOCAL = "file:///android_asset/site/index.html";
+    private static final String HOST = "kpanguirat5766-cefs.github.io";
     private WebView web;
+    private boolean offline = false;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -21,6 +28,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -31,16 +39,30 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 return open(Uri.parse(url));
             }
+            @Override
+            public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                if (r.isForMainFrame()) fallback(v);
+            }
+            @Override
+            @SuppressWarnings("deprecation")
+            public void onReceivedError(WebView v, int code, String desc, String url) {
+                if (url != null && url.startsWith(SITE)) fallback(v);
+            }
         });
         if (state != null) web.restoreState(state);
-        else web.loadUrl("file:///android_asset/site/index.html");
+        else web.loadUrl(SITE);
     }
 
-    // Liens externes (WhatsApp, téléphone...) : ouverts dans l'application adaptée
+    private void fallback(WebView v) {
+        if (offline) return;
+        offline = true;
+        v.loadUrl(LOCAL);
+    }
+
+    // Le site et CEFS TV restent dans l'application ; WhatsApp, RadioKing, etc. s'ouvrent dans leur application.
     private boolean open(Uri uri) {
         if ("file".equals(uri.getScheme())) return false;
-        // CEFS TV s'ouvre dans l'application (touche Retour pour revenir au site)
-        if ("kpanguirat5766-cefs.github.io".equals(uri.getHost())) return false;
+        if (HOST.equals(uri.getHost())) return false;
         try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception e) { }
         return true;
     }
