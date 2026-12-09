@@ -117,7 +117,7 @@ main{min-height:calc(100vh - 64px)}
     <a class="go" href="#biographie"><b>Biographie</b><span>Qui est l'apôtre Guirat Kpan</span><i>Lire</i></a>
     <a class="go" href="#ministere"><b>Ministère</b><span>Pasteur de Région à l'EERI Danané, mission et prière, CEFS</span><i>Découvrir</i></a>
     <a class="go" href="#ouvrages"><b>Ouvrages</b><span>Livres papier et PDF des Éditions CEFS</span><i>Commander</i></a>
-    <a class="go" href="#enseignements"><b>Enseignements</b><span>Sainteté, nouvelle naissance, prière</span><i>Lire</i></a>
+    <a class="go" href="#enseignements"><b>Enseignements</b><span>Sainteté, nouvelle naissance, prière, Saint-Esprit, mission, combat spirituel</span><i>Lire</i></a>
     <a class="go" href="#medias"><b>Radio et TV</b><span>La Voix du Bon Berger, CEFS TV</span><i>Écouter et regarder</i></a>
     <a class="go" href="#cultes"><b>Cultes</b><span>Mardi et vendredi 19 h, dimanche 8 h 30</span><i>Voir les horaires</i></a>
     <a class="go" href="#contact"><b>Contact</b><span>+225 07 09 17 63 53, Biankouma</span><i>Nous joindre</i></a>
@@ -219,20 +219,62 @@ main{min-height:calc(100vh - 64px)}
 .ens .lead{color:#f3dbe5}
 .verse{font-family:"Playfair Display",serif;font-size:clamp(24px,3.4vw,36px);line-height:1.25;max-width:30ch;margin:8px 0 6px}
 .verse+small{color:var(--gold);font-weight:700}
-.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:36px}
-.topics div{border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:18px}
-.topics b{color:var(--gold)}
+.topics{display:grid;gap:12px;margin-top:36px;max-width:900px}
+.topic{border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(255,255,255,.05);overflow:hidden}
+.topic[open]{background:rgba(255,255,255,.09);border-color:rgba(242,165,22,.6)}
+.topic summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr 36px;gap:12px;align-items:center;padding:18px 20px;min-height:64px}
+.topic summary::-webkit-details-marker{display:none}
+.topic summary:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.topic summary b{display:block;font-family:"Playfair Display",serif;font-size:21px;color:var(--gold);line-height:1.2}
+.topic summary span{color:#f3dbe5;font-size:15px}
+.topic summary i{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;font-style:normal;font-size:22px;transition:transform .25s}
+.topic[open] summary i{transform:rotate(45deg);background:var(--gold);color:#3a0d20;border-color:var(--gold)}
+.tbody{padding:0 20px 22px;color:#f7e9ef}
+.tbody p{margin:0 0 12px;max-width:70ch}
+.tbody ol{margin:0 0 14px;padding-left:22px;max-width:70ch}.tbody li{margin-bottom:8px}.tbody li b{color:#fff}
+.tbody blockquote{margin:16px 0;padding:12px 16px;border-left:4px solid var(--gold);background:rgba(0,0,0,.18);border-radius:0 10px 10px 0;font-style:italic}
+.tbody blockquote cite{display:block;margin-top:6px;font-style:normal;font-weight:700;color:var(--gold);font-size:14px}
+.tbody .more{font-size:15px;color:#e9cfda}.tbody .more a{color:var(--gold);font-weight:700}
+.tools{display:flex;justify-content:flex-end;max-width:900px;margin-top:28px}
+.tools button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 </style>
 <section class="band ens" id="enseignements" data-page="enseignements"><div class="wrap">
   <h2>Enseignements</h2>
   <p class="verse">« Car auprès de toi est la source de la vie ; par ta lumière nous voyons la lumière. »</p>
   <small>Psaume 36:10</small>
-  <div class="topics">
-    <div><b>La sainteté au quotidien</b><br>Marcher dans la sainteté, une vie transformée jour après jour.</div>
-    <div><b>Jésus et Nicodème</b><br>La nouvelle naissance expliquée à partir de Jean 3.</div>
-    <div><b>La prière et la délivrance</b><br>Prier pour les familles, la jeunesse, les femmes et les travailleurs.</div>
-    <div><b>Les grandes questions</b><br>La rébellion de Lucifer et le combat spirituel à la lumière des Écritures.</div>
+  <div class="topics" id="topics">
+    <details class="topic"><summary><div><b>La sainteté au quotidien</b><span>Marcher dans la sainteté, une vie transformée jour après jour</span></div><i aria-hidden="true">+</i></summary>
+      <div class="tbody"><p>La sainteté n'est pas réservée à quelques chrétiens d'exception : elle est la volonté de Dieu pour chaque croyant. Être saint, c'est être mis à part pour Dieu et vivre chaque jour selon sa Parole, à la maison, au travail, dans l'Église et dans la société.</p>
+        <ol><li><b>Une œuvre de Dieu :</b> c'est le sang de Jésus qui purifie et le Saint-Esprit qui transforme ; la sainteté n'est pas d'abord un effort humain.</li><li><b>Un choix quotidien :</b> fuir le péché, renoncer aux œuvres de la chair et se consacrer à Dieu par la prière et la méditation de la Parole.</li><li><b>Une vie visible :</b> la sainteté se voit dans les paroles, l'honnêteté, la fidélité dans le mariage et la manière de traiter les autres.</li><li><b>Un chemin de croissance :</b> on ne devient pas saint en un jour ; on avance, on se relève et on persévère jusqu'au retour du Seigneur.</li></ol>
+        <blockquote>« Recherchez la paix avec tous, et la sanctification, sans laquelle personne ne verra le Seigneur. »<cite>Hébreux 12:14 (Louis Segond)</cite></blockquote>
+        <p class="more">Pour aller plus loin : <a href="#ouvrages">Marcher avec Jésus</a>, les caractéristiques d'un disciple chrétien.</p></div></details>
+    <details class="topic"><summary><div><b>Jésus et Nicodème</b><span>La nouvelle naissance expliquée à partir de Jean 3</span></div><i aria-hidden="true">+</i></summary>
+      <div class="tbody"><p>Nicodème était un pharisien, un chef des Juifs et un docteur de la loi. Il vient à Jésus de nuit, plein de respect, mais Jésus lui révèle qu'il manque l'essentiel : la religion, le savoir et la morale ne suffisent pas pour entrer dans le royaume de Dieu.</p>
+        <ol><li><b>La nécessité :</b> il faut naître de nouveau. Ce n'est pas une amélioration de la vieille vie, mais une vie nouvelle donnée par Dieu.</li><li><b>Le moyen :</b> naître d'eau et d'Esprit. C'est le Saint-Esprit qui opère ce changement intérieur, comme le vent que l'on ne voit pas mais dont on voit les effets.</li><li><b>Le fondement :</b> comme Moïse éleva le serpent dans le désert, le Fils de l'homme devait être élevé sur la croix pour que quiconque croit ait la vie éternelle.</li><li><b>La réponse :</b> croire en Jésus et venir à la lumière. Nicodème lui-même finira par prendre publiquement position pour Jésus (Jean 19:39).</li></ol>
+        <blockquote>« En vérité, en vérité, je te le dis, si un homme ne naît de nouveau, il ne peut voir le royaume de Dieu. »<cite>Jean 3:3 (Louis Segond)</cite></blockquote>
+        <p class="more">Application : chacun peut se demander s'il a seulement une religion, ou s'il est vraiment né de nouveau.</p></div></details>
+    <details class="topic"><summary><div><b>La prière et la délivrance</b><span>Prier pour les familles, la jeunesse, les femmes et les travailleurs</span></div><i aria-hidden="true">+</i></summary>
+      <div class="tbody"><p>La prière est la respiration du croyant et l'arme de l'Église. Par elle, le chrétien entre en communion avec Dieu, intercède pour les autres et voit la puissance du Seigneur se manifester dans les vies, les foyers et les nations.</p>
+        <ol><li><b>Prier selon la Parole :</b> la prière efficace s'appuie sur les promesses de Dieu et se fait au nom de Jésus.</li><li><b>Intercéder pour l'Église :</b> le corps pastoral, les familles, les femmes, la jeunesse et les travailleurs ont chacun besoin d'un soutien dans la prière.</li><li><b>La délivrance :</b> Jésus est venu proclamer aux captifs la délivrance (Luc 4:18). Par son nom, les liens sont brisés et les oppressés sont libérés.</li><li><b>Persévérer :</b> la prière demande foi, patience et constance ; Dieu répond en son temps et selon sa sagesse.</li></ol>
+        <blockquote>« La prière fervente du juste a une grande efficace. »<cite>Jacques 5:16 (Louis Segond)</cite></blockquote>
+        <p class="more">Pour aller plus loin : <a href="#ouvrages">Puissance et Impact de la Prière</a>, guide spirituel pour transformer vies et nations.</p></div></details>
+    <details class="topic"><summary><div><b>Le Saint-Esprit dans la vie du croyant</b><span>Sa personne, sa puissance et sa communion</span></div><i aria-hidden="true">+</i></summary>
+      <div class="tbody"><p>Le Saint-Esprit n'est pas une simple force : il est une personne divine. Il convainc le monde de péché, fait naître de nouveau, habite dans le croyant et le revêt de puissance pour le service.</p>
+        <ol><li><b>Sa personne :</b> il enseigne, console, guide et peut être attristé ; on entre en relation avec lui.</li><li><b>Sa puissance :</b> il rend témoin de Jésus avec assurance et accompagne la Parole de signes.</li><li><b>La sanctification :</b> il produit son fruit dans la vie du croyant : l'amour, la joie, la paix, la patience (Galates 5:22).</li><li><b>L'unité :</b> il unit les membres du corps de Christ et distribue les dons pour l'édification de l'Église.</li></ol>
+        <blockquote>« Mais vous recevrez une puissance, le Saint-Esprit survenant sur vous, et vous serez mes témoins. »<cite>Actes 1:8 (Louis Segond)</cite></blockquote>
+        <p class="more">Pour aller plus loin : <a href="#ouvrages">Comprendre la personne et l'œuvre du Saint-Esprit</a>.</p></div></details>
+    <details class="topic"><summary><div><b>La mission et l'évangélisation</b><span>Annoncer l'Évangile qui guérit et libère</span></div><i aria-hidden="true">+</i></summary>
+      <div class="tbody"><p>L'Église existe pour la mission. Chaque croyant est appelé à faire connaître Jésus-Christ, par sa parole et par sa vie, dans son quartier, son village, sa ville et jusqu'aux extrémités de la terre.</p>
+        <ol><li><b>Un ordre du Seigneur :</b> l'évangélisation n'est pas facultative ; c'est le dernier commandement de Jésus à ses disciples.</li><li><b>Un message clair :</b> le péché sépare de Dieu, Jésus est mort et ressuscité, et le salut est offert à quiconque se repent et croit.</li><li><b>Une puissance d'en haut :</b> l'évangélisation se fait avec l'onction du Saint-Esprit, qui confirme la Parole.</li><li><b>Un suivi :</b> gagner une âme, c'est aussi l'accompagner, la former et l'intégrer dans une Église locale.</li></ol>
+        <blockquote>« Allez par tout le monde, et prêchez la bonne nouvelle à toute la création. »<cite>Marc 16:15 (Louis Segond)</cite></blockquote>
+        <p class="more">Pour aller plus loin : <a href="#ouvrages">L'Évangélisation : Mission, puissance et salut des âmes</a>.</p></div></details>
+    <details class="topic"><summary><div><b>Le combat spirituel</b><span>La chute de Lucifer et la victoire de Christ</span></div><i aria-hidden="true">+</i></summary>
+      <div class="tbody"><p>Les Écritures révèlent qu'un être créé glorieux s'est élevé par orgueil contre Dieu et a été précipité. Le moment exact de cette rébellion, avant ou après la fondation du monde, est un sujet discuté entre les interprètes ; mais la Bible est claire sur l'essentiel : l'ennemi existe, il est déjà vaincu, et le croyant combat dans la victoire de Christ.</p>
+        <ol><li><b>L'origine du mal :</b> l'orgueil, le désir de s'élever au-dessus de Dieu (Ésaïe 14:12-15 ; Ézéchiel 28:12-17, selon de nombreux interprètes).</li><li><b>La nature du combat :</b> il n'est pas contre les hommes, mais contre les puissances spirituelles des ténèbres.</li><li><b>Les armes du croyant :</b> la vérité, la justice, l'Évangile, la foi, le salut, la Parole de Dieu et la prière (Éphésiens 6:13-18).</li><li><b>La victoire assurée :</b> par la croix, Jésus a dépouillé les puissances (Colossiens 2:15), et l'histoire s'achèvera par la défaite définitive de l'ennemi (Apocalypse 20:10).</li></ol>
+        <blockquote>« Car nous n'avons pas à lutter contre la chair et le sang, mais contre les dominations, contre les autorités, contre les princes de ce monde de ténèbres. »<cite>Éphésiens 6:12 (Louis Segond)</cite></blockquote>
+        <p class="more">Pour aller plus loin : <a href="#ouvrages">L'Accomplissement Final</a>, comprendre l'eschatologie biblique.</p></div></details>
   </div>
+  <div class="tools"><button type="button" id="allt">Tout dérouler</button></div>
 </div></section>
 
 <style>
@@ -366,6 +408,10 @@ au.addEventListener("error",()=>{if(au.getAttribute("src"))fail()});
 document.querySelectorAll(".radio-btn").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();if(au.paused||!au.getAttribute("src"))start();else pl.classList.add("on")}));
 pp.addEventListener("click",()=>{if(au.paused||!au.getAttribute("src"))start();else stop()});
 document.getElementById("px").addEventListener("click",()=>{stop();pl.classList.remove("on")});
+const tp=[...document.querySelectorAll(".topic")],allt=document.getElementById("allt");
+const syncT=()=>{allt.textContent=tp.every(d=>d.open)?"Tout replier":"Tout dérouler"};
+tp.forEach(d=>d.addEventListener("toggle",syncT));
+allt.addEventListener("click",()=>{const o=!tp.every(d=>d.open);tp.forEach(d=>d.open=o);syncT()});
 const pages=[...new Set([...document.querySelectorAll("[data-page]")].map(x=>x.dataset.page))];
 const route=()=>{const h=location.hash.slice(1),cur=pages.includes(h)?h:"accueil";
  document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("show",x.dataset.page===cur));
