@@ -9,6 +9,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 public class MainActivity extends Activity {
     // Le site en ligne : toute modification publiée ici apparaît dans l'application sans réinstallation.
@@ -17,19 +18,25 @@ public class MainActivity extends Activity {
     private static final String LOCAL = "file:///android_asset/site/index.html";
     private static final String HOST = "kpanguirat5766-cefs.github.io";
     private WebView web;
+    private SwipeRefreshLayout swipe;
     private boolean offline = false;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        setContentView(web);
+        // Glisser vers le bas pour actualiser
+        swipe = new SwipeRefreshLayout(this);
+        swipe.setColorSchemeColors(0xFF5A1634, 0xFFF2A516);
+        swipe.addView(web);
+        swipe.setOnRefreshListener(() -> reload());
+        setContentView(swipe);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        // Toujours la dernière version du site quand il y a Internet
-        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // La page est toujours demandée à nouveau (adresse unique) ; les images restent en cache
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -41,6 +48,10 @@ public class MainActivity extends Activity {
                 return open(Uri.parse(url));
             }
             @Override
+            public void onPageFinished(WebView v, String url) {
+                swipe.setRefreshing(false);
+            }
+            @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) fallback(v);
             }
@@ -50,8 +61,16 @@ public class MainActivity extends Activity {
                 if (url != null && url.startsWith(SITE)) fallback(v);
             }
         });
-        if (state != null) web.restoreState(state);
-        else web.loadUrl(SITE + "?v=" + System.currentTimeMillis());
+        reload();
+    }
+
+    // Charge la dernière version en ligne, en gardant la page (rubrique) ouverte
+    private void reload() {
+        offline = false;
+        String cur = web.getUrl();
+        String hash = "";
+        if (cur != null && cur.contains("#")) hash = cur.substring(cur.indexOf('#'));
+        web.loadUrl(SITE + "?v=" + System.currentTimeMillis() + hash);
     }
 
     private void fallback(WebView v) {
@@ -76,20 +95,15 @@ public class MainActivity extends Activity {
         pausedAt = System.currentTimeMillis();
     }
 
-    // Retour dans l'application après plus de 30 minutes : recharger la dernière version
+    // Retour dans l'application après plus d'une minute : recharger la dernière version
     @Override
     protected void onResume() {
         super.onResume();
-        if (pausedAt > 0 && System.currentTimeMillis() - pausedAt > 30 * 60 * 1000L) {
-            offline = false;
-            web.loadUrl(SITE + "?v=" + System.currentTimeMillis());
+        if (pausedAt > 0 && System.currentTimeMillis() - pausedAt > 60 * 1000L) {
+            // Ne pas couper la radio si elle joue
+            web.evaluateJavascript("(function(){var a=document.getElementById('radio');return !!(a&&!a.paused);})()",
+                v -> { if (!"true".equals(v)) reload(); });
         }
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        web.saveState(out);
     }
 
     @Override
