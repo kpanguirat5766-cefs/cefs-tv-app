@@ -209,7 +209,7 @@ main{min-height:calc(100vh - 64px)}
 </style>
 <section class="band" id="ouvrages" data-page="ouvrages"><div class="wrap">
   <h2>Les ouvrages</h2>
-  <p class="lead">Livres papier livrés en 3 à 5 jours ouvrés selon la distance. Versions PDF à 40 % du prix papier. Commande et paiement par Mobile Money (Orange Money, Wave) via WhatsApp.</p>
+  <p class="lead">Livres papier livrés en 3 à 5 jours ouvrés selon la distance. Versions PDF avec 20 % de réduction sur le prix papier. Commande et paiement par Mobile Money (Orange Money, Wave) via WhatsApp.</p>
   <div class="bar">
     <input id="q" type="search" placeholder="Rechercher un livre…" aria-label="Rechercher un livre">
     <button type="button" data-f="tous" aria-pressed="true">Tous</button>
@@ -405,7 +405,7 @@ const draw=()=>{const t=q.value.trim().toLowerCase();
  el.innerHTML=L.length?L.map(b=>{const msg=encodeURIComponent("Bonjour, je souhaite commander le livre « "+b[0]+" » de l'apôtre Guirat Kpan.");
   return `<article class="book"><img class="cover" src="livres/${b[4]}.jpg" alt="Couverture du livre ${esc(b[0])}" width="420" height="612" loading="lazy">
   <h3>${esc(b[0])}</h3>${b[1]?`<p class="sub2">${esc(b[1])}</p>`:""}
-  <div class="price">${b[2]?`<b>${fmt(b[2])}</b><span>PDF ${fmt(Math.round(b[2]*.4))}</span>`:`<span>Prix sur demande</span>`}</div>
+  <div class="price">${b[2]?`<b>${fmt(b[2])}</b><span>PDF ${fmt(Math.round(b[2]*.8))}</span>`:`<span>Prix sur demande</span>`}</div>
   <a class="btn" href="https://wa.me/2250709176353?text=${msg}" target="_blank" rel="noopener">Commander</a></article>`}).join(""):`<p class="empty">Aucun livre ne correspond à « ${esc(q.value)} ».</p>`};
 q.addEventListener("input",draw);
 document.querySelectorAll(".bar button").forEach(b=>b.addEventListener("click",()=>{f=b.dataset.f;document.querySelectorAll(".bar button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()}));
