@@ -187,11 +187,13 @@ main{min-height:calc(100vh - 64px)}
 .bar input{flex:1 1 240px;min-height:46px;font:inherit;font-size:16px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink)}
 .bar button{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .bar button[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}
-.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:28px 22px}
+@media(max-width:480px){.books{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.book h3{font-size:16px}.book .price{flex-direction:column;gap:0}}
 .book{display:flex;flex-direction:column;gap:10px}
-.cover{aspect-ratio:3/4;border-radius:4px 10px 10px 4px;padding:18px 16px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 8px 0 0 rgba(0,0,0,.22),0 12px 24px rgba(40,8,20,.25)}
-.cover strong{font-family:"Playfair Display",serif;font-size:21px;line-height:1.15}
-.cover small{font-size:13px;opacity:.9}
+.cover{display:block;width:100%;height:auto;aspect-ratio:420/612;object-fit:cover;border-radius:4px 10px 10px 4px;box-shadow:inset 8px 0 0 rgba(0,0,0,.22),0 12px 24px rgba(40,8,20,.25);background:var(--card)}
+.book h3{font-size:18px;line-height:1.2;margin:4px 0 0}
+.book .sub2{margin:0;font-size:14px;color:var(--soft);line-height:1.35}
+.book .price{margin-top:auto}
 .price{display:flex;justify-content:space-between;gap:8px;font-size:15px;white-space:nowrap}
 .price span{color:var(--soft)}
 .book a{min-height:44px;justify-content:center;background:var(--wine);color:#fff}
@@ -209,7 +211,7 @@ main{min-height:calc(100vh - 64px)}
     <button type="button" data-f="priere">Prière et sainteté</button>
   </div>
   <div class="books" id="books"></div>
-  <p class="note">Prix en FCFA. Les titres sans prix indiqué sont disponibles sur demande.</p>
+  <p class="note">Prix en FCFA. Pour les titres sans prix indiqué, demandez le prix sur WhatsApp.</p>
 </div></section>
 
 <style>
@@ -322,20 +324,31 @@ main{min-height:calc(100vh - 64px)}
 <script>
 {
 const B=[
-["À la Lumière de la Foi",5000,"foi","#5a1634"],["Les 66 Témoins du Christ",7000,"foi","#2f3e7a"],["L'Appel Final",3000,"foi","#7a2147"],
-["Évangélisation : Mission, puissance et salut des âmes",3000,"ministere","#0f5c56"],["Le Ministère de la Prédication et de la Direction des Cultes",6000,"ministere","#3d0e22"],
-["Ecclésiaste",3000,"foi","#6b4a12"],["L'Accomplissement Final",3000,"foi","#47195e"],["Les Sept Lampes de la Sagesse",3000,"foi","#8a5a0f"],
-["L'Évangile qui Guérit et Libère",3000,"ministere","#9b2335"],["Marcher avec Jésus",3000,"priere","#1d5a7a"],["Néhémie",2500,"ministere","#5c3a1c"],
-["Oindre pour Conquérir",2500,"ministere","#7a2147"],["Puissance et Impact de la Prière",3000,"priere","#2b4d2b"],["Royaume Céleste",3000,"foi","#283a6e"],
-["Tes Montagnes s'Écroulent",4000,"foi","#5a1634"],["Former pour Transformer",0,"ministere","#3d4a5c"],["Mon Bon Berger",0,"foi","#4d6b2b"],["Marcher dans la Sainteté",0,"priere","#6e1f3c"]];
+["Les 66 Témoins du Christ","",7000,"foi","66-temoins"],
+["À la Lumière de la Foi","Études chrétiennes sur les fondements de la croyance",5000,"foi","lumiere-foi"],
+["L'Appel Final","Comprendre et vivre Apocalypse 22",3000,"foi","appel-final"],
+["Comprendre la personne et l'œuvre du Saint-Esprit","Puissance, sanctification et communion avec le Saint-Esprit",0,"foi","saint-esprit"],
+["Puissance et Impact de la Prière","Guide spirituel pour transformer vies et nations",3000,"priere","priere"],
+["Royaume Céleste","Réflexion sur les thèmes bibliques fondamentaux",3000,"foi","royaume-celeste"],
+["Ecclésiaste : Vanité des vanités","La quête du sens sous le soleil",3000,"foi","ecclesiaste"],
+["L'Accomplissement Final","Comprendre l'eschatologie biblique",3000,"foi","accomplissement-final"],
+["L'Évangélisation : Mission, puissance et salut des âmes","",3000,"ministere","evangelisation"],
+["Les Sept Lampes de la Sagesse","Zacharie 4:1-14",3000,"foi","sept-lampes"],
+["L'Évangile qui Guérit et Libère","Démonstration du Royaume de Dieu",3000,"ministere","evangile-guerit"],
+["Marcher avec Jésus","Les caractéristiques d'un disciple chrétien",3000,"priere","marcher-avec-jesus"],
+["Néhémie","Leçons de leadership chrétien pour aujourd'hui",2500,"ministere","nehemie"],
+["Oindre pour Conquérir","Le chemin de la puissance spirituelle à la victoire totale",2500,"ministere","oindre"],
+["Le Ministère de la Prédication et de la Direction des Cultes","Guide pratique de formation",6000,"ministere","predication"],
+["Tes Montagnes s'Écroulent","",4000,"foi","montagnes"]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>n.toLocaleString("fr-FR").replace(/ | /g," ")+" FCFA";
 const el=document.getElementById("books"),q=document.getElementById("q");let f="tous";
 const draw=()=>{const t=q.value.trim().toLowerCase();
- const L=B.filter(b=>(f==="tous"||b[2]===f)&&b[0].toLowerCase().includes(t));
+ const L=B.filter(b=>(f==="tous"||b[3]===f)&&(b[0]+" "+b[1]).toLowerCase().includes(t));
  el.innerHTML=L.length?L.map(b=>{const msg=encodeURIComponent("Bonjour, je souhaite commander le livre « "+b[0]+" » de l'apôtre Guirat Kpan.");
-  return `<article class="book"><div class="cover" style="background:linear-gradient(160deg,${b[3]},#1a0610)"><small>Éditions CEFS</small><strong>${esc(b[0])}</strong><small>Apôtre Guirat Kpan</small></div>
-  <div class="price">${b[1]?`<b>${fmt(b[1])}</b><span>PDF ${fmt(Math.round(b[1]*.4))}</span>`:`<span>Prix sur demande</span>`}</div>
+  return `<article class="book"><img class="cover" src="livres/${b[4]}.jpg" alt="Couverture du livre ${esc(b[0])}" width="420" height="612" loading="lazy">
+  <h3>${esc(b[0])}</h3>${b[1]?`<p class="sub2">${esc(b[1])}</p>`:""}
+  <div class="price">${b[2]?`<b>${fmt(b[2])}</b><span>PDF ${fmt(Math.round(b[2]*.4))}</span>`:`<span>Prix sur demande</span>`}</div>
   <a class="btn" href="https://wa.me/2250709176353?text=${msg}" target="_blank" rel="noopener">Commander</a></article>`}).join(""):`<p class="empty">Aucun livre ne correspond à « ${esc(q.value)} ».</p>`};
 q.addEventListener("input",draw);
 document.querySelectorAll(".bar button").forEach(b=>b.addEventListener("click",()=>{f=b.dataset.f;document.querySelectorAll(".bar button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()}));
