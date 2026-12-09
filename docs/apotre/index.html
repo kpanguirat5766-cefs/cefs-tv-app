@@ -7,6 +7,9 @@
 <meta name="claude:search" content="Site personnel d'un pasteur et apôtre, responsable national de la mission et de la prière dans son Église, auteur et fondateur d'un centre d'évangélisation : biographie, ministère, catalogue de livres, lecteur de radio en direct intégré, accès à la télévision en ligne, médias, horaires des cultes et contact. Le visiteur parcourt les ouvrages, filtre le catalogue et commande par WhatsApp. Une page par rubrique (accueil, biographie, ministère, ouvrages, enseignements, médias, cultes, contact). Grandes bandes lie-de-vin et blanches, lumière d'aube dorée, titres à empattements.">
 <link rel="icon" type="image/png" href="icone.png">
 <link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Apôtre Kpan">
 <meta name="theme-color" content="#5a1634">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -60,6 +63,8 @@ main{min-height:calc(100vh - 64px)}
 .hero h1{font-size:clamp(40px,6vw,64px)}.hero h1 span{display:block;color:var(--gold);font-size:.5em;margin-bottom:.3em}
 .hero p{font-size:19px;color:#f3dbe5;max-width:52ch}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn.install{background:#fff;color:#5a1634;cursor:pointer;font:inherit;font-weight:700}
+.ihelp{font-size:15px!important;color:#ffe2a8!important;margin-top:12px}
 .scene{position:relative;aspect-ratio:1/1;max-height:560px;width:100%}
 .scene svg{position:absolute;inset:0;width:100%;height:100%}
 .rays{transform-origin:240px 300px;animation:turn 60s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}
@@ -76,7 +81,9 @@ main{min-height:calc(100vh - 64px)}
     <div class="acts">
       <a class="btn gold" href="#ouvrages">Découvrir les ouvrages</a>
       <a class="btn ghost" href="#cultes">Venir au culte</a>
+      <button type="button" class="btn install" id="inst" hidden>Installer l'application</button>
     </div>
+    <p class="ihelp" id="ihelp" hidden></p>
     <div class="live">
       <a href="https://kpanguirat5766-cefs.github.io/cefs-tv-app/" target="_blank" rel="noopener"><span class="dot"></span>CEFS TV en direct</a>
       <a class="radio-btn" href="https://link.radioking.com/lavoixdubonberger" target="_blank" rel="noopener"><span class="dot"></span>Radio La Voix du Bon Berger</a>
@@ -420,6 +427,15 @@ const tp=[...document.querySelectorAll(".topic")],allt=document.getElementById("
 const syncT=()=>{allt.textContent=tp.every(d=>d.open)?"Tout replier":"Tout dérouler"};
 tp.forEach(d=>d.addEventListener("toggle",syncT));
 allt.addEventListener("click",()=>{const o=!tp.every(d=>d.open);tp.forEach(d=>d.open=o);syncT()});
+const inst=document.getElementById("inst"),ih=document.getElementById("ihelp");let dp=null;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(!standalone)inst.hidden=false});
+addEventListener("appinstalled",()=>{inst.hidden=true;ih.hidden=false;ih.textContent="Application installée : retrouvez-la sur votre écran d'accueil."});
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if(ios&&!standalone&&/github\.io$/.test(location.hostname)){inst.hidden=false}
+inst.addEventListener("click",async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==="accepted")inst.hidden=true}
+ else if(ios){ih.hidden=false;ih.textContent="Sur iPhone : touchez le bouton Partager, puis « Sur l'écran d'accueil »."}});
 const pages=[...new Set([...document.querySelectorAll("[data-page]")].map(x=>x.dataset.page))];
 const route=()=>{const h=location.hash.slice(1),cur=pages.includes(h)?h:"accueil";
  document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("show",x.dataset.page===cur));
