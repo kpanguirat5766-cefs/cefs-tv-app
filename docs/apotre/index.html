@@ -425,7 +425,7 @@ main{min-height:calc(100vh - 64px)}
         <label>Téléphone / WhatsApp *<input name="tel" type="tel" required inputmode="tel" autocomplete="tel"></label>
         <label>Ville et lieu *<input name="lieu" required></label>
       </div>
-      <fieldset><legend>Type d'événement *</legend>
+      <fieldset><legend>Type d'événement * <small style="font-weight:400;color:var(--soft)">(touchez à nouveau pour décocher)</small></legend>
         <div class="chips">
           <label><input type="radio" name="type" value="Campagne d'évangélisation" required>Campagne d'évangélisation</label>
           <label><input type="radio" name="type" value="Conférence">Conférence</label>
@@ -633,6 +633,11 @@ const EV=[];
   ED.hidden=true;NW.hidden=false;TH.hidden=false});
  NW.addEventListener("click",()=>{OK.hidden=true;F.hidden=false;ED.hidden=false;NW.hidden=true;TH.hidden=true;F.elements.eglise.focus()});
  F.querySelectorAll("input,textarea").forEach(el=>el.addEventListener("input",()=>el.removeAttribute("aria-invalid")));
+ // Toucher à nouveau le type déjà choisi le décoche
+ F.querySelectorAll('input[name=type]').forEach(r=>{let was=false;
+  const mark=()=>{was=r.checked};
+  r.addEventListener("pointerdown",mark);r.closest("label").addEventListener("pointerdown",mark);
+  r.addEventListener("click",()=>{if(was){r.checked=false;F.dispatchEvent(new Event("input"))}was=false})});
 }
 const pages=[...new Set([...document.querySelectorAll("[data-page]")].map(x=>x.dataset.page))];
 const route=()=>{const h=location.hash.slice(1),cur=pages.includes(h)?h:"accueil";
