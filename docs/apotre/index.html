@@ -333,6 +333,8 @@ main{min-height:calc(100vh - 64px)}
 .cultes{background:var(--card);border-block:1px solid var(--line)}
 .cultes .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:start}
 .sched{list-style:none;margin:0;padding:0}
+.cphoto{margin:24px 0 0}.cphoto img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 16px 34px rgba(40,8,20,.25)}
+.cphoto figcaption{font-size:14px;color:var(--soft);margin-top:8px}
 .sched li{display:grid;grid-template-columns:8.5em 1fr;gap:16px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--line)}
 .sched time{font-family:"Playfair Display",serif;font-size:clamp(30px,4vw,42px);font-weight:700;color:var(--wine2);white-space:nowrap}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sched time{color:var(--gold)}}
@@ -344,6 +346,7 @@ main{min-height:calc(100vh - 64px)}
   <div>
     <h2>Les cultes</h2>
     <p class="lead">Venez adorer avec nous au CEFS, à Danané, quartier Zone. Tous sont les bienvenus.</p>
+    <figure class="cphoto"><img src="culte.jpg" alt="L'apôtre Guirat Kpan prêchant au pupitre pendant un culte" width="1200" height="675" loading="lazy"><figcaption>L'apôtre Guirat Kpan au pupitre pendant un culte</figcaption></figure>
   </div>
   <ul class="sched">
     <li><time>19 h 00</time><div><b>Mercredi</b><br><span class="lead">Culte en semaine</span></div></li>
