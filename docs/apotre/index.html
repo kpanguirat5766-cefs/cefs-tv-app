@@ -52,7 +52,7 @@ main{min-height:calc(100vh - 64px)}
 <header class="top"><div class="wrap">
   <a class="brand" href="#accueil">Apôtre <span>Guirat Kpan</span></a>
   <nav class="nav" aria-label="Menu principal">
-    <a href="#accueil">Accueil</a><a href="#biographie">Biographie</a><a href="#ministere">Ministère</a><a href="#ouvrages">Ouvrages</a><a href="#enseignements">Enseignements</a><a href="#medias">Médias</a><a href="#cultes">Cultes</a><a href="#contact">Contact</a>
+    <a href="#accueil">Accueil</a><a href="#biographie">Biographie</a><a href="#ministere">Ministère</a><a href="#ouvrages">Ouvrages</a><a href="#enseignements">Enseignements</a><a href="#medias">Médias</a><a href="#evenements">Événements</a><a href="#cultes">Cultes</a><a href="#contact">Contact</a>
   </nav>
 </div></header>
 
@@ -142,6 +142,7 @@ main{min-height:calc(100vh - 64px)}
     <a class="go" href="#ouvrages"><b>Ouvrages</b><span>Livres papier et PDF des Éditions CEFS</span><i>Commander</i></a>
     <a class="go" href="#enseignements"><b>Enseignements</b><span>Sainteté, nouvelle naissance, prière, Saint-Esprit, mission, leadership, onction, sagesse, disciple, source de la vie, combat spirituel</span><i>Lire</i></a>
     <a class="go" href="#medias"><b>Radio et TV</b><span>La Voix du Bon Berger, CEFS TV</span><i>Écouter et regarder</i></a>
+    <a class="go" href="#evenements"><b>Événements</b><span>Campagnes, conventions, séminaires et rencontres</span><i>Voir l'agenda</i></a>
     <a class="go" href="#cultes"><b>Cultes</b><span>Mercredi et vendredi 19 h, dimanche 8 h 30</span><i>Voir les horaires</i></a>
     <a class="go" href="#contact"><b>Contact</b><span>+225 07 09 17 63 53, Biankouma</span><i>Nous joindre</i></a>
   </div>
@@ -370,6 +371,30 @@ main{min-height:calc(100vh - 64px)}
 </div></section>
 
 <style>
+.evts{display:grid;gap:16px;margin-top:28px;max-width:900px}
+.evt{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.evt .d{background:var(--wine);color:#fff;border-radius:14px;text-align:center;padding:10px 6px;line-height:1.1}
+.evt .d b{display:block;font-family:"Playfair Display",serif;font-size:34px}
+.evt .d span{font-size:14px;text-transform:capitalize}
+.evt h3{margin:0 0 4px;font-size:21px}
+.evt .m{color:var(--soft);font-size:15px;margin:0 0 8px}
+.evt p{margin:0}
+.evt.past{opacity:.7}.evt.past .d{background:var(--soft)}
+.evempty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:26px;max-width:900px;margin-top:0}
+.evempty p{margin:0 0 14px;color:var(--soft)}
+.evempty .btn{background:#1f8a4c;color:#fff}
+.evh{margin-top:44px;font-size:26px}
+@media(max-width:480px){.evt{grid-template-columns:72px minmax(0,1fr);gap:14px}.evt .d b{font-size:28px}}
+</style>
+<section class="band" id="evenements" data-page="evenements"><div class="wrap">
+  <h2>Événements</h2>
+  <p class="lead">Campagnes d'évangélisation, conventions, séminaires, veillées de prière et rencontres du ministère de l'apôtre Guirat Kpan.</p>
+  <h3 class="evh" style="margin-top:28px">À venir</h3>
+  <div class="evts" id="evup"></div>
+  <div id="evpastwrap" hidden><h3 class="evh">Événements passés</h3><div class="evts" id="evpast"></div></div>
+</div></section>
+
+<style>
 .cultes{background:var(--card);border-block:1px solid var(--line)}
 .cultes .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:start}
 .sched{list-style:none;margin:0;padding:0}
@@ -511,6 +536,19 @@ document.getElementById("codex").addEventListener("click",()=>{CB.hidden=true});
 CB.addEventListener("submit",e=>{e.preventDefault();
  if(djb("cefs:"+CI.value.trim())===CODE_H){CB.hidden=true;doRefresh()}
  else{CM.textContent="Code incorrect.";CI.select()}});
+// Événements : ajouter une ligne par événement {date:"AAAA-MM-JJ", fin:"AAAA-MM-JJ" (facultatif), titre, lieu, heure, texte}
+const EV=[];
+{const up=document.getElementById("evup"),pa=document.getElementById("evpast"),pw=document.getElementById("evpastwrap");
+ const t=new Date();const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+ const pd=x=>{const[a,b,c]=x.split("-").map(Number);return new Date(a,b-1,c)};
+ const card=(e,past)=>{const d=pd(e.date),f=e.fin?pd(e.fin):null;
+  const mois=d.toLocaleDateString("fr-FR",{month:"short"}),an=d.getFullYear();
+  const per=f?"Du "+d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+" au "+f.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  return `<article class="evt${past?" past":""}"><div class="d"><b>${d.getDate()}</b><span>${esc(mois)} ${an}</span></div><div><h3>${esc(e.titre)}</h3><p class="m">${esc(per)}${e.heure?" · "+esc(e.heure):""}${e.lieu?" · "+esc(e.lieu):""}</p>${e.texte?`<p>${esc(e.texte)}</p>`:""}</div></article>`};
+ const L=[...EV].sort((a,b)=>pd(a.date)-pd(b.date));
+ const U=L.filter(e=>pd(e.fin||e.date)>=today),P=L.filter(e=>pd(e.fin||e.date)<today).reverse();
+ up.innerHTML=U.length?U.map(e=>card(e,false)).join(""):`<div class="evempty"><p>Aucun événement n'est annoncé pour le moment. Les prochaines activités du ministère seront publiées ici.</p><a class="btn" href="https://wa.me/2250709176353?text=${encodeURIComponent("Bonjour Apôtre, je souhaite être informé(e) des prochains événements du ministère.")}" target="_blank" rel="noopener">Être informé sur WhatsApp</a></div>`;
+ if(P.length){pa.innerHTML=P.map(e=>card(e,true)).join("");pw.hidden=false}}
 const pages=[...new Set([...document.querySelectorAll("[data-page]")].map(x=>x.dataset.page))];
 const route=()=>{const h=location.hash.slice(1),cur=pages.includes(h)?h:"accueil";
  document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("show",x.dataset.page===cur));
