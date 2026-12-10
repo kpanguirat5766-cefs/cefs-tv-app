@@ -401,7 +401,7 @@ main{min-height:calc(100vh - 64px)}
 .btn.send{background:#1f8a4c;color:#fff;border:0;cursor:pointer;font:inherit;font-weight:700;justify-self:start}
 .btn.ghost2{background:transparent;border:2px solid var(--line);color:var(--ink);cursor:pointer;font:inherit;font-weight:700}
 .invok{margin-top:18px}.invok pre{white-space:pre-wrap;font:15px/1.5 "Source Sans 3",sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
-.acts2{display:flex;flex-wrap:wrap;gap:10px}.invok .small{font-size:14px;color:var(--soft)}
+.acts2{display:flex;flex-wrap:wrap;gap:10px}.thanks{margin:12px 0 0;font-weight:600;color:#1f8a4c}.invok .small{font-size:14px;color:var(--soft)}
 
 @media(max-width:480px){.evt{grid-template-columns:72px minmax(0,1fr);gap:14px}.evt .d b{font-size:28px}}
 </style>
@@ -445,7 +445,8 @@ main{min-height:calc(100vh - 64px)}
     <div class="invok" id="invok" hidden>
       <p><b>Votre invitation est prête.</b> Touchez le bouton ci-dessous pour l'envoyer à l'apôtre sur WhatsApp. Elle ne sera envoyée qu'après avoir touché « Envoyer » dans WhatsApp.</p>
       <pre id="invtxt"></pre>
-      <div class="acts2"><a class="btn send" id="invwa" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><button type="button" class="btn ghost2" id="invedit">Modifier</button></div>
+      <div class="acts2"><a class="btn send" id="invwa" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><button type="button" class="btn ghost2" id="invedit">Modifier</button><button type="button" class="btn ghost2" id="invnew" hidden>Nouvelle invitation</button></div>
+      <p class="thanks" id="invthx" hidden>Merci ! Le formulaire a été remis à zéro. Si WhatsApp ne s'est pas ouvert, touchez à nouveau « Envoyer sur WhatsApp ».</p>
       <p class="small">WhatsApp ne s'ouvre pas ? Écrivez au +225 07 09 17 63 53.</p>
     </div>
   </div>
@@ -624,8 +625,13 @@ const EV=[];
    "Date : "+(v("fin")?"du "+fd(v("debut"))+" au "+fd(v("fin")):fd(v("debut"))),
    v("theme")?"Thème : "+v("theme"):"",v("details")?"Précisions : "+v("details"):"","","Que Dieu vous bénisse."].filter((l,i,a)=>l!==""||a[i-1]!=="").join("\n");
   TX.textContent=txt;WA.href="https://wa.me/2250709176353?text="+encodeURIComponent(txt);
-  F.hidden=true;OK.hidden=false;OK.scrollIntoView({behavior:"smooth",block:"start"})});
- document.getElementById("invedit").addEventListener("click",()=>{OK.hidden=true;F.hidden=false});
+  ED.hidden=false;NW.hidden=true;TH.hidden=true;F.hidden=true;OK.hidden=false;OK.scrollIntoView({behavior:"smooth",block:"start"})});
+ const ED=document.getElementById("invedit"),NW=document.getElementById("invnew"),TH=document.getElementById("invthx");
+ ED.addEventListener("click",()=>{OK.hidden=true;F.hidden=false});
+ WA.addEventListener("click",()=>{F.reset();F.querySelectorAll("[aria-invalid]").forEach(el=>el.removeAttribute("aria-invalid"));E.textContent="";
+  try{localStorage.removeItem(KEY)}catch(x){}
+  ED.hidden=true;NW.hidden=false;TH.hidden=false});
+ NW.addEventListener("click",()=>{OK.hidden=true;F.hidden=false;ED.hidden=false;NW.hidden=true;TH.hidden=true;F.elements.eglise.focus()});
  F.querySelectorAll("input,textarea").forEach(el=>el.addEventListener("input",()=>el.removeAttribute("aria-invalid")));
 }
 const pages=[...new Set([...document.querySelectorAll("[data-page]")].map(x=>x.dataset.page))];
