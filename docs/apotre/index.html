@@ -706,7 +706,7 @@ const route=()=>{const h=location.hash.slice(1),cur=pages.includes(h)?h:"accueil
  document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("show",x.dataset.page===cur));
  document.querySelectorAll(".nav a").forEach(a=>a.getAttribute("href")==="#"+cur?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  const na=document.querySelector(".nav a[aria-current]");if(na)na.scrollIntoView({block:"nearest",inline:"center"});window.scrollTo(0,0);const t=document.querySelector('[data-page="'+cur+'"] h1, [data-page="'+cur+'"] h2');document.title=(cur==="accueil"?"":(t?t.textContent+" · ":""))+"Apôtre Guirat Kpan"};
-addEventListener("hashchange",route);route();
+addEventListener("hashchange",()=>{route();try{const c=(location.hash.slice(1)||"accueil");if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"/apotre/"+c,title:document.title})}catch(x){}});route();
 ui(false,"Radio en direct");
 }
 </script>
