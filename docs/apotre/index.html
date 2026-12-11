@@ -532,6 +532,36 @@ main{min-height:calc(100vh - 64px)}
   </div>
 </div></section>
 
+<style>
+.statsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin-top:20px;max-width:900px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.stat b{display:block;font-family:"Playfair Display",serif;font-size:clamp(32px,5vw,44px);color:var(--wine2);line-height:1.1}
+:root[data-theme=dark] .stat b{color:var(--gold)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .stat b{color:var(--gold)}}
+.stat span{color:var(--soft);font-size:15px}
+.spages{margin-top:28px;max-width:900px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.srow i{font-style:normal;font-weight:700}
+.slock{max-width:420px;margin-top:18px}
+.slock input{width:100%;min-height:46px;font:inherit;font-size:18px;letter-spacing:.3em;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:8px 0}
+.slock button,.sbtn{min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--wine);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.snote{color:var(--soft);font-size:14px;margin-top:18px;max-width:70ch}
+</style>
+<section class="band" id="stats" data-page="stats"><div class="wrap">
+  <h2>Statistiques du site</h2>
+  <form class="slock" id="slock"><label for="scode"><b>Code d'accès</b></label><input id="scode" type="password" inputmode="numeric" autocomplete="off"><button type="submit">Voir les statistiques</button><p class="ferr" id="serr" role="alert"></p></form>
+  <div id="sbox" hidden>
+    <div class="statsg">
+      <div class="stat"><b id="s-week">…</b><span>visiteurs cette semaine</span></div>
+      <div class="stat"><b id="s-month">…</b><span>visiteurs ce mois-ci</span></div>
+      <div class="stat"><b id="s-year">…</b><span>visiteurs cette année</span></div>
+      <div class="stat"><b id="s-total">…</b><span>visiteurs depuis le début</span></div>
+    </div>
+    <div class="spages"><h3>Visiteurs par page</h3><div id="spages"></div></div>
+    <p class="snote" id="snote">Les chiffres sont mis à jour toutes les quatre heures environ.</p>
+    <a class="sbtn" href="https://apotrekpan.goatcounter.com" target="_blank" rel="noopener">Tableau de bord complet</a>
+  </div>
+</div></section>
+
 </main>
 
 <style>
@@ -541,7 +571,7 @@ main{min-height:calc(100vh - 64px)}
 </style>
 <footer class="foot"><div class="wrap">
   <div><b>Apôtre Guirat Kpan</b><br>CEFS · Éditions CEFS · Biankouma</div>
-  <div>© <span id="yr"></span> Centre d'Évangélisation et de Formation Sociale</div>
+  <div>© <span id="yr"></span> Centre d'Évangélisation et de Formation Sociale · <a href="#stats" style="color:#e9cfda">Statistiques</a></div>
 </div></footer>
 
 <style>
@@ -700,6 +730,17 @@ const EV=[];
  ED.addEventListener("click",()=>{OK.hidden=true;F.hidden=false});
  WA.addEventListener("click",()=>{F.reset();F.querySelectorAll("[aria-invalid]").forEach(el=>el.removeAttribute("aria-invalid"));E.textContent="";ED.hidden=true;NW.hidden=false;TH.hidden=false});
  NW.addEventListener("click",()=>{OK.hidden=true;F.hidden=false;ED.hidden=false;NW.hidden=true;TH.hidden=true;TX.textContent="";F.elements.nom.focus()});
+}
+{const GC="https://apotrekpan.goatcounter.com/counter/";const L=document.getElementById("slock"),B=document.getElementById("sbox"),SE=document.getElementById("serr");
+ const PG=[["/cefs-tv-app/apotre/","Ouverture du site"],["/apotre/accueil","Accueil"],["/apotre/biographie","Biographie"],["/apotre/ministere","Ministère"],["/apotre/ouvrages","Ouvrages"],["/apotre/enseignements","Enseignements"],["/apotre/medias","Médias"],["/apotre/evenements","Événements"],["/apotre/cultes","Cultes"],["/apotre/contact","Contact"]];
+ const get=async(path,q)=>{try{const r=await fetch(GC+encodeURIComponent(path)+".json"+(q?"?"+q:""),{cache:"no-store"});if(r.status===404)return"0";if(!r.ok)throw 0;return(await r.json()).count}catch(x){return null}};
+ const load=async()=>{const set=(id,v)=>document.getElementById(id).textContent=v==null?"—":v;
+  const [w,m,y,t]=await Promise.all([get("TOTAL","start=week"),get("TOTAL","start=month"),get("TOTAL","start=year"),get("TOTAL")]);
+  set("s-week",w);set("s-month",m);set("s-year",y);set("s-total",t);
+  if([w,m,y,t].every(v=>v==null))document.getElementById("snote").textContent="Impossible de lire les chiffres. Vérifiez la connexion Internet et que l'option « Allow adding visitor counts on your website » est activée dans les paramètres GoatCounter. Le tableau de bord complet reste disponible ci-dessous.";
+  const rows=await Promise.all(PG.map(async([k,n])=>[n,await get(k)]));
+  document.getElementById("spages").innerHTML=rows.map(([n,c])=>`<div class="srow"><span>${esc(n)}</span><i>${esc(c==null?"—":c)}</i></div>`).join("")};
+ L.addEventListener("submit",e=>{e.preventDefault();if(djb("cefs:"+document.getElementById("scode").value.trim())===CODE_H){L.hidden=true;B.hidden=false;load()}else{SE.textContent="Code incorrect."}});
 }
 const pages=[...new Set([...document.querySelectorAll("[data-page]")].map(x=>x.dataset.page))];
 const route=()=>{const h=location.hash.slice(1),cur=pages.includes(h)?h:"accueil";
