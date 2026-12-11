@@ -483,12 +483,53 @@ main{min-height:calc(100vh - 64px)}
 .cbox{border:1px solid var(--line);border-radius:20px;padding:24px}
 .cbox .big{font-size:clamp(22px,3vw,28px);font-weight:700;white-space:nowrap}
 .cbox a.btn{margin-top:12px;background:#1f8a4c;color:#fff}
+.contact .priere{grid-column:1/-1;margin-top:20px}
+.invite select{font:inherit;font-size:16px;font-weight:400;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 </style>
 <section class="band contact" id="contact" data-page="contact"><div class="wrap">
-  <div><h2>Contact</h2><p class="lead">Pour une prière, une consultation spirituelle, une invitation ou la commande d'un livre, écrivez ou appelez.</p></div>
+  <div><h2>Contact</h2><p class="lead">Pour une prière, une consultation spirituelle, une invitation ou la commande d'un livre, écrivez ou appelez.</p><a class="btn gold" href="#demande" id="todem">Demander une prière ou un conseil</a></div>
   <div class="cbox"><h3>Téléphone et WhatsApp</h3><div class="big">+225 07 09 17 63 53</div>
     <a class="btn" href="https://wa.me/2250709176353?text=Bonjour%20Ap%C3%B4tre%2C%20je%20vous%20contacte%20depuis%20votre%20site." target="_blank" rel="noopener">Écrire sur WhatsApp</a></div>
   <div class="cbox"><h3>Adresse</h3><div class="big">Biankouma</div><p class="lead">Quartier SODEFOR, Côte d'Ivoire<br>Centre d'Évangélisation et de Formation Sociale</p></div>
+
+  <div class="invite priere" id="demande">
+    <h3>Demande de prière ou de conseil</h3>
+    <p class="lead">Vous traversez une épreuve, vous avez un besoin ou une décision à prendre ? Confiez votre demande personnelle à l'apôtre Guirat Kpan. Elle lui sera envoyée directement sur WhatsApp et restera confidentielle.</p>
+    <form id="prform" novalidate>
+      <fieldset><legend>Je demande * <small style="font-weight:400;color:var(--soft)">(touchez à nouveau pour décocher)</small></legend>
+        <div class="chips">
+          <label><input type="radio" name="nature" value="Prière">Une prière</label>
+          <label><input type="radio" name="nature" value="Conseil">Un conseil</label>
+          <label><input type="radio" name="nature" value="Prière et conseil">Les deux</label>
+        </div>
+      </fieldset>
+      <div class="f2">
+        <label>Votre nom *<input name="nom" required autocomplete="name"></label>
+        <label>Téléphone / WhatsApp *<input name="tel" type="tel" required inputmode="tel" autocomplete="tel"></label>
+      </div>
+      <div class="f2">
+        <label>Ville<input name="ville" autocomplete="address-level2"></label>
+        <label>Domaine
+          <select name="domaine"><option value="">Choisir (facultatif)</option><option>Famille et foyer</option><option>Mariage</option><option>Santé</option><option>Travail et finances</option><option>Études</option><option>Vie spirituelle</option><option>Délivrance</option><option>Autre</option></select></label>
+      </div>
+      <label>Votre demande *<textarea name="msg" rows="5" required placeholder="Expliquez votre situation et ce pour quoi vous souhaitez que l'apôtre prie ou vous conseille."></textarea></label>
+      <fieldset><legend>Je préfère être recontacté(e)</legend>
+        <div class="chips">
+          <label><input type="radio" name="rappel" value="par message WhatsApp">Par message</label>
+          <label><input type="radio" name="rappel" value="par appel téléphonique">Par appel</label>
+        </div>
+      </fieldset>
+      <p class="ferr" id="prerr" role="alert"></p>
+      <button type="submit" class="btn send">Préparer ma demande</button>
+    </form>
+    <div class="invok" id="prok" hidden>
+      <p><b>Votre demande est prête.</b> Touchez le bouton ci-dessous pour l'envoyer à l'apôtre sur WhatsApp. Elle ne sera envoyée qu'après avoir touché « Envoyer » dans WhatsApp.</p>
+      <pre id="prtxt"></pre>
+      <div class="acts2"><a class="btn send" id="prwa" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><button type="button" class="btn ghost2" id="predit">Modifier</button><button type="button" class="btn ghost2" id="prnew" hidden>Nouvelle demande</button></div>
+      <p class="thanks" id="prthx" hidden>Merci ! Le formulaire a été remis à zéro. Si WhatsApp ne s'est pas ouvert, touchez à nouveau « Envoyer sur WhatsApp ».</p>
+      <p class="small">« L'Éternel est près de tous ceux qui l'invoquent avec sincérité. » Psaume 145:18</p>
+    </div>
+  </div>
 </div></section>
 
 </main>
@@ -638,6 +679,27 @@ const EV=[];
   const mark=()=>{was=r.checked};
   r.addEventListener("pointerdown",mark);r.closest("label").addEventListener("pointerdown",mark);
   r.addEventListener("click",()=>{if(was){r.checked=false;F.dispatchEvent(new Event("input"))}was=false})});
+}
+{const F=document.getElementById("prform"),E=document.getElementById("prerr"),OK=document.getElementById("prok"),TX=document.getElementById("prtxt"),WA=document.getElementById("prwa"),ED=document.getElementById("predit"),NW=document.getElementById("prnew"),TH=document.getElementById("prthx");
+ document.getElementById("todem").addEventListener("click",e=>{e.preventDefault();document.getElementById("demande").scrollIntoView({behavior:"smooth"})});
+ F.querySelectorAll('input[type=radio]').forEach(r=>{let was=false;const mark=()=>{was=r.checked};
+  r.addEventListener("pointerdown",mark);r.closest("label").addEventListener("pointerdown",mark);
+  r.addEventListener("click",()=>{if(was)r.checked=false;was=false})});
+ F.querySelectorAll("input,textarea").forEach(el=>el.addEventListener("input",()=>el.removeAttribute("aria-invalid")));
+ F.addEventListener("submit",e=>{e.preventDefault();E.textContent="";let bad=null;
+  for(const n of["nom","tel","msg"]){const el=F.elements[n];const ko=!el.value.trim();el.setAttribute("aria-invalid",ko);if(ko&&!bad)bad=el}
+  if(!F.elements.nature.value){if(!bad)E.textContent="Indiquez si vous demandez une prière, un conseil ou les deux.";bad=bad||F.querySelector('input[name=nature]')}
+  if(bad){if(!E.textContent)E.textContent="Merci de remplir les champs marqués d'un astérisque (*).";bad.focus();return}
+  const v=n=>F.elements[n].value.trim();
+  const txt=["Bonjour Apôtre Guirat Kpan,","","Demande personnelle de "+v("nature").toLowerCase()+".","",
+   "Nom : "+v("nom"),"Téléphone : "+v("tel"),v("ville")?"Ville : "+v("ville"):null,v("domaine")?"Domaine : "+v("domaine"):null,"",
+   "Ma demande :",v("msg"),"",v("rappel")?"Je préfère être recontacté(e) "+v("rappel")+".":null,"Merci et que Dieu vous bénisse."]
+   .filter(l=>l!==null).join("\n");
+  TX.textContent=txt;WA.href="https://wa.me/2250709176353?text="+encodeURIComponent(txt);
+  ED.hidden=false;NW.hidden=true;TH.hidden=true;F.hidden=true;OK.hidden=false;OK.scrollIntoView({behavior:"smooth",block:"start"})});
+ ED.addEventListener("click",()=>{OK.hidden=true;F.hidden=false});
+ WA.addEventListener("click",()=>{F.reset();F.querySelectorAll("[aria-invalid]").forEach(el=>el.removeAttribute("aria-invalid"));E.textContent="";ED.hidden=true;NW.hidden=false;TH.hidden=false});
+ NW.addEventListener("click",()=>{OK.hidden=true;F.hidden=false;ED.hidden=false;NW.hidden=true;TH.hidden=true;TX.textContent="";F.elements.nom.focus()});
 }
 const pages=[...new Set([...document.querySelectorAll("[data-page]")].map(x=>x.dataset.page))];
 const route=()=>{const h=location.hash.slice(1),cur=pages.includes(h)?h:"accueil";
