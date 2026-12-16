@@ -509,7 +509,7 @@ const ytt = v => (v && v.ytTitle) || "";
 const sub = it => ytt(it && it.video && vid(it.video));
 const dot = (a,b) => a && b ? a + " · " + b : (a || b);
 let liveYtTitle = "";
-const BUILD = "1797434904";
+const BUILD = "1797436339";
 const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const CATS = {"Prière":"--c-priere","Enseignement":"--c-ens","Formation":"--c-form","Culte":"--c-culte","Jeunesse":"--c-jeun","Radio":"--c-radio"};
 const DAY = 86400, SHORT = 600;
@@ -1043,20 +1043,26 @@ function endLive(){ if(confirm("Arrêter le direct maintenant ? La chaîne repre
 let livePolled = false;   // au premier chargement, pas de carton
 /* Direct caméra : la page caméra envoie un signal toutes les 10 s. Sans signal pendant 30 s, le direct est terminé. */
 let beatVal = null, beatAt = 0, liveSeenAt = 0, deadLive = 0;
-async function getVal(k){ const r = await fetch(`${STATS}/get/${NS}/${encodeURIComponent(k)}`, {cache:"no-store"}); const j = await r.json().catch(()=>({})); return +(j && j.value) || 0; }
+async function getVal(k){
+  const r = await fetch(`${STATS}/get/${NS}/${encodeURIComponent(k)}`, {cache:"no-store"});
+  const j = await r.json().catch(()=>null);
+  if(r.ok && j && typeof j.value === "number") return j.value;
+  if(j && /not found|does not exist/i.test(j.error||j.message||"")) return 0;     // clé jamais utilisée = pas de direct
+  throw new Error("réponse invalide");                                              // erreur passagère : on ne change rien
+}
 let lastLivePoll = 0, beatTick = 0;
 async function pollLive(){
   if(!state.liveKey) return;
   // pendant un direct : toutes les 2 secondes (changement de caméra quasi immédiat) ; sinon toutes les 5 secondes
-  const now0 = Date.now(); if(!(remoteLive > 0) && now0 - lastLivePoll < 4800) return; lastLivePoll = now0;
+  const now0 = Date.now(); if(now0 - lastLivePoll < (remoteLive > 0 ? 2900 : 4800)) return; lastLivePoll = now0;
   try{
     let v = await getVal(state.liveKey);
     const L = decodeLive(v);
     if(L && L.kind === "cam"){
       const now = Date.now();
       if(v !== remoteLive && v !== deadLive){ liveSeenAt = now; beatVal = null; }
-      if(++beatTick % 3 === 0 || beatVal === null){ const b = await getVal(state.liveKey + "-b"); if(b !== beatVal){ beatVal = b; beatAt = now; } }
-      if(v === deadLive || (now - liveSeenAt > 40000 && now - beatAt > 30000)){ deadLive = v; v = 0; }   // caméra fermée ou coupée
+      if(++beatTick % 3 === 0 || beatVal === null){ try{ const b = await getVal(state.liveKey + "-b"); if(b !== beatVal){ beatVal = b; beatAt = now; } }catch(_){ beatAt = Math.max(beatAt, now - 20000); } }
+      if(v === deadLive || (now - liveSeenAt > 60000 && now - beatAt > 60000)){ deadLive = v; v = 0; }   // caméra fermée ou coupée
     }
     if(v !== remoteLive){ if(!livePolled){ remoteLive = v; renderNow(); renderGrid(); if(watching){ onItem = null; tune(); } } else applyRemote(v); }
     livePolled = true;

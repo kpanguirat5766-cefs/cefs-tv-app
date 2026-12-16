@@ -107,14 +107,14 @@ async function goHome(){
     } else location.replace(home);
   }, 1500);
 }
-let seen = false, curV = v;   // on attend d'avoir vu le direct enregistré avant de surveiller son arrêt
+let seen = false, curV = v, offCount = 0;   // on attend d'avoir vu le direct enregistré avant de surveiller son arrêt
 /* Direct arrêté depuis un autre écran (bouton Direct de l'application) : on coupe aussi la caméra */
 setInterval(async ()=>{
   if(!live) return;
   try{ const r = await fetch(`${STATS}/get/${NS}/${encodeURIComponent(key)}`, {cache:"no-store"}); const j = await r.json();
-    const x = +j.value; curV = x; if(sameLive(x)) seen = true; showOnAir(x);
-    if(sameLive(x)) {}
-    else if(seen && !sameLive(x)){ live = false; ended("Le direct a été arrêté. Retour à CEFS TV…"); goHome(); } }catch(_){}
+    if(!r.ok || typeof j.value !== "number") return;            // erreur passagère du service : on garde le direct
+    const x = j.value; curV = x; if(sameLive(x)){ seen = true; offCount = 0; } showOnAir(x);
+    if(!sameLive(x) && seen && ++offCount >= 2){ live = false; ended("Le direct a été arrêté. Retour à CEFS TV…"); goHome(); } }catch(_){}
 }, 5000);
 /* ===== Enregistrement du direct sur ce téléphone, en parties de 15 minutes ===== */
 let recorder = null, recStream = null, recChunks = [], recPart = 0, recTimer = null, recStart = 0, recDone = null;
@@ -174,8 +174,13 @@ async function pollCams(){
 }
 async function putOnAir(c){
   if(!k) return; const nv = vOf(c);
-  try{ const r = await fetch(`${STATS}/set/${NS}/${encodeURIComponent(key)}?value=${nv}`, {method:"POST", headers:{Authorization:"Bearer "+k}, cache:"no-store"});
-    const j = await r.json().catch(()=>({})); if(r.ok && +j.value === nv){ curV = nv; showOnAir(nv); } else $("msg").textContent = "Le changement de caméra n'a pas fonctionné, réessayez."; }catch(_){ $("msg").textContent = "Pas de connexion : réessayez."; }
+  document.querySelectorAll(".cams button").forEach(b => b.classList.toggle("on", +b.dataset.c === c));
+  for(let i=0; i<4; i++){
+    try{ const r = await fetch(`${STATS}/set/${NS}/${encodeURIComponent(key)}?value=${nv}`, {method:"POST", headers:{Authorization:"Bearer "+k}, cache:"no-store"});
+      const j = await r.json().catch(()=>({})); if(r.ok && +j.value === nv){ curV = nv; showOnAir(nv); $("msg").textContent = ""; return; } }catch(_){}
+    await new Promise(r=>setTimeout(r, 1500));
+  }
+  showOnAir(curV); $("msg").textContent = "Le changement de caméra n'a pas fonctionné (connexion). Réessayez.";
 }
 function inviteLink(c){ return new URL(`camera.html#v=${vOf(1)}&key=${encodeURIComponent(key)}&cam=${c}`, location.href).href; }
 let nextCam = 2;
@@ -192,7 +197,7 @@ function setupDirector(){
     $("dir").hidden = false;
     $("cams").innerHTML = Array.from({length:MAXCAM}, (_,i)=>`<button type="button" data-c="${i+1}">Cam ${i+1}<i></i></button>`).join("");
     $("cams").addEventListener("click", e=>{ const b = e.target.closest("button"); if(b) putOnAir(+b.dataset.c); });
-    showOnAir(v); setInterval(pollCams, 5000); pollCams();
+    showOnAir(v); setInterval(pollCams, 10000); pollCams();
   } else {
     $("rec").hidden = false; $("stop").hidden = true;   // caméra invitée : pas d'arrêt du direct
     $("msg").textContent = "Vous êtes la caméra " + CAM + ". L'administrateur choisit quand votre image passe à l'antenne. Laissez cette page ouverte.";
