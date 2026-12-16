@@ -25,6 +25,14 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000
 .ended b{font-size:22px;display:block;margin-bottom:6px}
 footer{padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .row{display:flex;gap:10px}
+#dir{margin-bottom:10px}
+.dirhead{color:var(--muted);font-size:13px;margin-bottom:6px}
+.cams{display:flex;gap:8px;margin-bottom:8px}
+.cams button{flex:1;border:2px solid rgba(255,255,255,.35);border-radius:10px;background:transparent;color:#fff;font:inherit;font-weight:700;padding:10px 4px;cursor:pointer;position:relative}
+.cams button.on{background:var(--red);border-color:var(--red)}
+.cams button i{position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:#555}
+.cams button i.ok{background:#3ddc84}
+#invite{width:100%;border:1px dashed rgba(255,255,255,.5);border-radius:10px;background:transparent;color:#fff;font:inherit;padding:10px;cursor:pointer}
 #rec{flex:0 0 auto;border:2px solid #fff;border-radius:12px;background:transparent;color:#fff;font-family:inherit;font-weight:700;font-size:16px;padding:0 14px;cursor:pointer}
 #rec.on{background:#fff;color:var(--red);animation:p 1.4s infinite}
 #stop{flex:1;border:0;border-radius:12px;background:var(--red);color:#fff;font-family:inherit;font-weight:700;font-size:19px;line-height:1;padding:18px;cursor:pointer}
@@ -37,15 +45,20 @@ footer{padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 <body>
 <header><img src="icon.png" alt=""><div><b>Direct CEFS TV</b><small id="tt">Votre caméra est à l'antenne</small></div><span class="dot" id="dot"></span></header>
 <main id="main"></main>
-<footer><div class="row"><button id="rec" type="button">⏺ Enregistrer</button><button id="stop" type="button">■ Arrêter le direct</button></div><div id="msg">📱 Tenez le téléphone à l'horizontale pour une image plein écran. Laissez cette page ouverte pendant tout le direct.</div><a id="alt" target="_blank" rel="noopener" style="display:block;text-align:center;color:#B9AED6;font-size:14px;margin-top:6px">La caméra ne s'affiche pas ? Ouvrir la caméra dans un nouvel onglet</a></footer>
+<footer><div id="dir" hidden><div class="dirhead">À l'antenne :</div><div class="cams" id="cams"></div><button id="invite" type="button">➕ Ajouter une caméra (inviter un téléphone)</button></div>
+<div class="row"><button id="rec" type="button">⏺ Enregistrer</button><button id="stop" type="button">■ Arrêter le direct</button></div><div id="msg">📱 Tenez le téléphone à l'horizontale pour une image plein écran. Laissez cette page ouverte pendant tout le direct.</div><a id="alt" target="_blank" rel="noopener" style="display:block;text-align:center;color:#B9AED6;font-size:14px;margin-top:6px">La caméra ne s'affiche pas ? Ouvrir la caméra dans un nouvel onglet</a></footer>
 <script>
 const P = new URLSearchParams(location.hash.slice(1));
-const v = +P.get("v") || 0, k = P.get("k") || "", key = P.get("key") || "";
+const v = +P.get("v") || 0, k = P.get("k") || "", key = P.get("key") || "", CAM = Math.max(1, Math.min(9, +P.get("cam") || 1));
+const N0 = Math.floor(v/100), MULTI = N0 % 10 !== 0, BASE = MULTI ? Math.floor(N0/10) : N0, TITLE = v % 100;
+const camId = c => MULTI ? "cefs"+BASE+"c"+c : "cefs"+BASE, PW = "p"+((BASE*7919)%1000003);
+const vOf = c => (BASE*10 + c)*100 + TITLE;   // valeur du direct quand la caméra c est à l'antenne
+const sameLive = x => x > 0 && (MULTI ? Math.floor(Math.floor(x/100)/10) === BASE : x === v);
 const TITLES = ["Émission en direct","Culte en direct","Prière en direct","Enseignement en direct","Émission spéciale","Veillée de prière"];
 const STATS = "https://abacus.jasoncameron.dev", NS = "cefstv-kpan";
 const $ = id => document.getElementById(id);
 function frame(){
-  const n = Math.floor(v/100), cam = "cefs"+n, pw = "p"+((n*7919)%1000003);
+  const cam = camId(CAM), pw = PW;
   $("main").innerHTML = "";
   const f = document.createElement("iframe");
   f.allow = "camera *; microphone *; autoplay *; fullscreen *; display-capture *";
@@ -77,9 +90,11 @@ function ended(text){
 }
 /* Signal « caméra active » toutes les 10 s : sans lui, les écrans reprennent seuls le programme */
 let live = true;
-function beat(){ if(live) fetch(`${STATS}/hit/${NS}/${encodeURIComponent(key)}-b`, {cache:"no-store", keepalive:true}).catch(()=>{}); }
+function beat(){ if(!live) return;
+  fetch(`${STATS}/hit/${NS}/${encodeURIComponent(key)}-b`, {cache:"no-store", keepalive:true}).catch(()=>{});
+  fetch(`${STATS}/hit/${NS}/${encodeURIComponent(key)}-b${CAM}`, {cache:"no-store", keepalive:true}).catch(()=>{}); }
 /* Page fermée : arrêt immédiat du direct */
-window.addEventListener("pagehide", ()=>{ if(!live) return; live = false;
+window.addEventListener("pagehide", ()=>{ if(!live || !k || CAM !== 1) return; live = false;
   try{ fetch(`${STATS}/set/${NS}/${encodeURIComponent(key)}?value=0`, {method:"POST", headers:{Authorization:"Bearer "+k}, keepalive:true}); }catch(_){} });
 /* Après le direct : retour à l'écran principal (l'application CEFS TV sur Android, sinon la chaîne) */
 async function goHome(){
@@ -92,13 +107,14 @@ async function goHome(){
     } else location.replace(home);
   }, 1500);
 }
-let seen = false;   // on attend d'avoir vu le direct enregistré avant de surveiller son arrêt
+let seen = false, curV = v;   // on attend d'avoir vu le direct enregistré avant de surveiller son arrêt
 /* Direct arrêté depuis un autre écran (bouton Direct de l'application) : on coupe aussi la caméra */
 setInterval(async ()=>{
   if(!live) return;
   try{ const r = await fetch(`${STATS}/get/${NS}/${encodeURIComponent(key)}`, {cache:"no-store"}); const j = await r.json();
-    if(+j.value === v) seen = true;
-    else if(seen){ live = false; ended("Le direct a été arrêté. Retour à CEFS TV…"); goHome(); } }catch(_){}
+    const x = +j.value; curV = x; if(sameLive(x)) seen = true; showOnAir(x);
+    if(sameLive(x)) {}
+    else if(seen && !sameLive(x)){ live = false; ended("Le direct a été arrêté. Retour à CEFS TV…"); goHome(); } }catch(_){}
 }, 5000);
 /* ===== Enregistrement du direct sur ce téléphone, en parties de 15 minutes ===== */
 let recorder = null, recStream = null, recChunks = [], recPart = 0, recTimer = null, recStart = 0, recDone = null;
@@ -140,6 +156,49 @@ $("rec").addEventListener("click", async ()=>{
   if(recorder){ await finishRec(); $("msg").textContent = "✓ Enregistrement terminé : la vidéo est dans les Téléchargements du téléphone."; }
   else startRec();
 });
+/* ===== Plusieurs caméras : la caméra 1 (l'administrateur) choisit celle qui passe à l'antenne ===== */
+const MAXCAM = 4, camSeen = {}, camBeat = {};
+function showOnAir(x){
+  if(!MULTI) return; const on = sameLive(x) ? Math.floor(x/100) % 10 : 0;
+  document.querySelectorAll(".cams button").forEach(b => b.classList.toggle("on", +b.dataset.c === on));
+  $("tt").textContent = (on === CAM ? "Votre caméra est à l'antenne" : on ? "Caméra " + on + " à l'antenne" : "Hors antenne") + (MULTI ? " · vous êtes la caméra " + CAM : "");
+}
+async function pollCams(){
+  if(!live || !k || !MULTI) return;
+  const now = Date.now();
+  await Promise.all(Array.from({length:MAXCAM}, (_,i)=>i+1).map(async c=>{
+    try{ const r = await fetch(`${STATS}/get/${NS}/${encodeURIComponent(key)}-b${c}`, {cache:"no-store"}); const j = await r.json(); const b = +j.value || 0;
+      if(b && b !== camBeat[c]){ camBeat[c] = b; camSeen[c] = now; } }catch(_){}
+  }));
+  document.querySelectorAll(".cams button i").forEach(el => { const c = +el.parentNode.dataset.c; el.classList.toggle("ok", c === CAM || (camSeen[c] && now - camSeen[c] < 30000)); });
+}
+async function putOnAir(c){
+  if(!k) return; const nv = vOf(c);
+  try{ const r = await fetch(`${STATS}/set/${NS}/${encodeURIComponent(key)}?value=${nv}`, {method:"POST", headers:{Authorization:"Bearer "+k}, cache:"no-store"});
+    const j = await r.json().catch(()=>({})); if(r.ok && +j.value === nv){ curV = nv; showOnAir(nv); } else $("msg").textContent = "Le changement de caméra n'a pas fonctionné, réessayez."; }catch(_){ $("msg").textContent = "Pas de connexion : réessayez."; }
+}
+function inviteLink(c){ return new URL(`camera.html#v=${vOf(1)}&key=${encodeURIComponent(key)}&cam=${c}`, location.href).href; }
+let nextCam = 2;
+$("invite").addEventListener("click", async ()=>{
+  if(nextCam > MAXCAM){ $("msg").textContent = "Maximum " + MAXCAM + " caméras."; return; }
+  const c = nextCam++, url = inviteLink(c), text = `📷 Rejoignez le direct CEFS TV comme caméra ${c} : ouvrez ce lien dans Chrome, autorisez la caméra et le micro, et tenez le téléphone à l'horizontale.\n${url}`;
+  try{ if(navigator.share){ await navigator.share({title:"Caméra " + c + " — CEFS TV", text}); }
+       else { location.href = "https://wa.me/?text=" + encodeURIComponent(text); } }catch(_){ location.href = "https://wa.me/?text=" + encodeURIComponent(text); }
+  $("msg").textContent = `Lien de la caméra ${c} envoyé. Dès qu'elle est connectée, son point devient vert : appuyez sur « Cam ${c} » pour la passer à l'antenne.`;
+});
+function setupDirector(){
+  if(!MULTI) return;
+  if(k && CAM === 1){
+    $("dir").hidden = false;
+    $("cams").innerHTML = Array.from({length:MAXCAM}, (_,i)=>`<button type="button" data-c="${i+1}">Cam ${i+1}<i></i></button>`).join("");
+    $("cams").addEventListener("click", e=>{ const b = e.target.closest("button"); if(b) putOnAir(+b.dataset.c); });
+    showOnAir(v); setInterval(pollCams, 5000); pollCams();
+  } else {
+    $("rec").hidden = false; $("stop").hidden = true;   // caméra invitée : pas d'arrêt du direct
+    $("msg").textContent = "Vous êtes la caméra " + CAM + ". L'administrateur choisit quand votre image passe à l'antenne. Laissez cette page ouverte.";
+  }
+  showOnAir(v);
+}
 // Garder l'écran allumé pendant le direct
 async function awake(){ try{ if(navigator.wakeLock) await navigator.wakeLock.request("screen"); }catch(_){} }
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) awake(); });
@@ -159,7 +218,7 @@ if(/CEFSTV\//.test(navigator.userAgent)){
   ended(`La caméra ne peut pas s'ouvrir dans cette version de l'application.<br><br><a href="https://github.com/kpanguirat5766-cefs/cefs-tv-app/releases/latest/download/CEFS-TV.apk" style="display:inline-block;background:#fff;color:#111;font-weight:700;padding:12px 18px;border-radius:10px;text-decoration:none">Installer la nouvelle version</a><br><br>Puis relancez le direct : la caméra s'ouvrira dans Chrome.`);
   $("stop").hidden = false; $("dot").style.display = "";
   $("tt").textContent = "Mise à jour nécessaire";
-} else if(v >= 1000 && k && key){ camera(); awake(); beat(); setInterval(beat, 10000); }
+} else if(v >= 1000 && key && (k || CAM > 1)){ camera(); awake(); beat(); setInterval(beat, 10000); setupDirector(); }
 else ended("Ce lien de caméra n'est pas valide. Relancez le direct depuis CEFS TV (bouton 🎥 Direct).");
 </script>
 </body>

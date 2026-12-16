@@ -509,7 +509,7 @@ const ytt = v => (v && v.ytTitle) || "";
 const sub = it => ytt(it && it.video && vid(it.video));
 const dot = (a,b) => a && b ? a + " · " + b : (a || b);
 let liveYtTitle = "";
-const BUILD = "1796333171";
+const BUILD = "1797434330";
 const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const CATS = {"Prière":"--c-priere","Enseignement":"--c-ens","Formation":"--c-form","Culte":"--c-culte","Jeunesse":"--c-jeun","Radio":"--c-radio"};
 const DAY = 86400, SHORT = 600;
@@ -692,7 +692,9 @@ function applyRemote(v){
 function decodeLive(v){
   if(!(v > 0)) return null;
   if(v < 100) return {kind:"yt", title: LIVE_TITLES[v-1] || LIVE_TITLES[0]};
-  const n = Math.floor(v/100); return {kind:"cam", cam:"cefs"+n, pw:"p"+((n*7919)%1000003), title: LIVE_TITLES[v%100] || LIVE_TITLES[0]};
+  const n = Math.floor(v/100), base = Math.floor(n/10), c = n % 10, title = LIVE_TITLES[v%100] || LIVE_TITLES[0];
+  if(!c) return {kind:"cam", cam:"cefs"+n, pw:"p"+((n*7919)%1000003), title};               // ancien format (une seule caméra)
+  return {kind:"cam", cam:"cefs"+base+"c"+c, camNo:c, pw:"p"+((base*7919)%1000003), title};  // plusieurs caméras : c = caméra à l'antenne
 }
 function curLive(){
   const r = decodeLive(remoteLive); if(r) return r;
@@ -1015,7 +1017,7 @@ $("liveStart").addEventListener("click", ()=>{
 });
 $("camStart").addEventListener("click", ()=>{
   const t = +$("liveTitle").value || 0;
-  const n = 1000000 + Math.floor(Math.random()*8999999999), v = n*100 + t;
+  const base = 100000 + Math.floor(Math.random()*899999999), v = (base*10 + 1)*100 + t;   // caméra 1 à l'antenne
   const hasKey = !!store.get("cefs-livekey") && store.get("cefs-livekey-for") === state.liveKey;
   // La caméra s'ouvre tout de suite, pendant que le direct s'enregistre (plus d'attente).
   const w = IN_APP ? (hasKey ? (window.open(camPage(v), "_blank"), true) : null) : window.open(hasKey ? camPage(v) : "about:blank", "_blank");

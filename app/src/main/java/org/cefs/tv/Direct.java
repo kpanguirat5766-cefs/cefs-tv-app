@@ -43,7 +43,7 @@ public class Direct extends JobService {
                         if (v > 0) {
                             String[] T = {"Émission en direct", "Culte en direct", "Prière en direct", "Enseignement en direct", "Émission spéciale", "Veillée de prière"};
                             int ti = v < 100 ? (int) v - 1 : (int) (v % 100);
-                            yt = String.valueOf(v); t = ti >= 0 && ti < T.length ? T[ti] : T[0];
+                            yt = v < 100 ? "yt" + v : String.valueOf(v / 1000); t = ti >= 0 && ti < T.length ? T[ti] : T[0];
                         }
                     } catch (Exception ignored) {
                     } finally { c.disconnect(); }
