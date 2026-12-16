@@ -509,7 +509,7 @@ const ytt = v => (v && v.ytTitle) || "";
 const sub = it => ytt(it && it.video && vid(it.video));
 const dot = (a,b) => a && b ? a + " · " + b : (a || b);
 let liveYtTitle = "";
-const BUILD = "1797436339";
+const BUILD = "1797446987";
 const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const CATS = {"Prière":"--c-priere","Enseignement":"--c-ens","Formation":"--c-form","Culte":"--c-culte","Jeunesse":"--c-jeun","Radio":"--c-radio"};
 const DAY = 86400, SHORT = 600;
@@ -686,7 +686,7 @@ function bumper(kicker, text, ms){
 function applyRemote(v){
   const was = remoteLive > 0, now = v > 0; remoteLive = v;
   if(!was && now) bumper("Dans quelques instants", "Le Direct", 10000);
-  else if(was && !now) bumper("CEFS TV", "La suite du programme", 7000);
+  else if(was && !now) bumper("CEFS TV", "La suite du programme", 4000);
   renderNow(); renderGrid(); if(watching){ onItem = null; tune(); }
 }
 function decodeLive(v){
@@ -1054,7 +1054,7 @@ let lastLivePoll = 0, beatTick = 0;
 async function pollLive(){
   if(!state.liveKey) return;
   // pendant un direct : toutes les 2 secondes (changement de caméra quasi immédiat) ; sinon toutes les 5 secondes
-  const now0 = Date.now(); if(now0 - lastLivePoll < (remoteLive > 0 ? 2900 : 4800)) return; lastLivePoll = now0;
+  const now0 = Date.now(); if(now0 - lastLivePoll < (remoteLive > 0 ? 1900 : 4800)) return; lastLivePoll = now0;
   try{
     let v = await getVal(state.liveKey);
     const L = decodeLive(v);

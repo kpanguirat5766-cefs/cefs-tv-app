@@ -105,7 +105,7 @@ async function goHome(){
       location.href = "intent://" + home.replace(/^https:\/\//, "") + "#Intent;scheme=https;package=org.cefs.tv;S.browser_fallback_url=" + encodeURIComponent(home) + ";end";
       setTimeout(()=>{ location.replace(home); }, 2500);
     } else location.replace(home);
-  }, 1500);
+  }, 600);
 }
 let seen = false, curV = v, offCount = 0;   // on attend d'avoir vu le direct enregistré avant de surveiller son arrêt
 /* Direct arrêté depuis un autre écran (bouton Direct de l'application) : on coupe aussi la caméra */
@@ -115,7 +115,7 @@ setInterval(async ()=>{
     if(!r.ok || typeof j.value !== "number") return;            // erreur passagère du service : on garde le direct
     const x = j.value; curV = x; if(sameLive(x)){ seen = true; offCount = 0; } showOnAir(x);
     if(!sameLive(x) && seen && ++offCount >= 2){ live = false; ended("Le direct a été arrêté. Retour à CEFS TV…"); goHome(); } }catch(_){}
-}, 5000);
+}, 3000);
 /* ===== Enregistrement du direct sur ce téléphone, en parties de 15 minutes ===== */
 let recorder = null, recStream = null, recChunks = [], recPart = 0, recTimer = null, recStart = 0, recDone = null;
 const PART_MS = 15*60*1000;
@@ -207,16 +207,25 @@ function setupDirector(){
 // Garder l'écran allumé pendant le direct
 async function awake(){ try{ if(navigator.wakeLock) await navigator.wakeLock.request("screen"); }catch(_){} }
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) awake(); });
+/* Arrêt immédiat : la caméra se coupe tout de suite, l'arrêt est envoyé (et renvoyé si besoin) en arrière-plan */
+async function sendStop(){
+  for(let i=0; i<6; i++){
+    try{ const r = await fetch(`${STATS}/set/${NS}/${encodeURIComponent(key)}?value=0`, {method:"POST", headers:{Authorization:"Bearer "+k}, cache:"no-store", keepalive:true});
+      const j = await r.json().catch(()=>({})); if(r.ok && +j.value === 0) return true; }catch(_){}
+    await new Promise(r=>setTimeout(r, 1000));
+  }
+  return false;
+}
 $("stop").addEventListener("click", async ()=>{
   if(!confirm("Arrêter le direct maintenant ? La chaîne reprendra son programme.")) return;
-  $("stop").disabled = true; $("msg").textContent = "Arrêt en cours…";
-  let ok = false;
-  try{
-    const r = await fetch(`${STATS}/set/${NS}/${encodeURIComponent(key)}?value=0`, {method:"POST", headers:{Authorization:"Bearer "+k}, cache:"no-store"});
-    const j = await r.json().catch(()=>({})); ok = r.ok && +j.value === 0;
-  }catch(_){}
-  if(ok){ live = false; $("msg").textContent = ""; ended("La caméra est coupée. Retour à CEFS TV…"); goHome(); }
-  else { $("stop").disabled = false; $("msg").textContent = "L'arrêt n'a pas fonctionné. Vérifiez la connexion Internet et réessayez."; }
+  live = false; $("msg").textContent = "";
+  const recDoneP = finishRec();
+  ended("La caméra est coupée. Retour à CEFS TV…");          // coupe la caméra sans attendre
+  const ok = await sendStop();
+  await recDoneP;
+  if(ok) goHome();
+  else { $("main").innerHTML = `<div class="ended"><div><b>Caméra coupée</b>L'arrêt n'a pas pu être envoyé aux écrans (connexion).<br><br><button id="again" type="button" style="border:0;border-radius:10px;background:#fff;color:#111;font:inherit;font-weight:700;padding:12px 18px">Réessayer l'arrêt</button></div></div>`;
+    $("again").onclick = async ()=>{ $("again").disabled = true; if(await sendStop()) goHome(); else $("again").disabled = false; }; }
 });
 if(/CEFSTV\//.test(navigator.userAgent)){
   // Ancienne version de l'application : la caméra doit s'ouvrir dans Chrome
