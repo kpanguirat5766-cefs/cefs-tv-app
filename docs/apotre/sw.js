@@ -1,6 +1,6 @@
 // Application installée : la page est toujours prise en ligne si possible (dernière version),
 // sinon la dernière copie enregistrée est affichée.
-const CACHE = "apotre-v2";
+const CACHE = "apotre-v1";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html", "apotre.jpg", "icone.png", "icone-192.png"])).then(() => self.skipWaiting()));
 });
@@ -10,8 +10,6 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
-  // La liste des fichiers est toujours lue en ligne
-  if (new URL(r.url).pathname.includes("/fichiers/")) return;
   if (r.mode === "navigate" || r.destination === "document") {
     e.respondWith(fetch(r, { cache: "no-store" }).then(res => {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put("./", copy)); return res;
