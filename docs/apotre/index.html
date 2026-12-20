@@ -788,7 +788,7 @@ const EV=[];
  const secs={};document.querySelectorAll("[data-page]").forEach(x=>{if(x.dataset.page!=="stats")secs[x.dataset.page]=x});
  const zones={};
  for(const[pg,sec]of Object.entries(secs)){const w=sec.querySelector(".wrap")||sec;const z=document.createElement("div");z.className="docs";z.hidden=!online;
-  z.innerHTML=`<h3>Documents à télécharger</h3><div class="dlist"></div><button type="button" class="addf">Ajouter un fichier</button><div class="dpanel" hidden></div>`;
+  z.innerHTML=`<h3>Documents</h3><div class="dlist"></div><button type="button" class="addf">Importer des fichiers</button><div class="dpanel" hidden></div>`;
   w.appendChild(z);zones[pg]=z;z.querySelector(".addf").addEventListener("click",()=>openPanel(pg))}
  const render=()=>{for(const[pg,z]of Object.entries(zones)){const L=files.filter(f=>f.page===pg).sort((a,b)=>b.date.localeCompare(a.date)||b.path.localeCompare(a.path));
   const box=z.querySelector(".dlist");z.querySelector("h3").hidden=!L.length;
@@ -807,23 +807,31 @@ const EV=[];
      try{const r=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO,{headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+v},cache:"no-store"});const j=r.ok?await r.json():null;
       if(j&&j.permissions&&j.permissions.push){step()}else{st.del(TK);m.className="msg err";m.textContent="Cette clé ne permet pas d'écrire dans le dépôt "+REPO+". Vérifiez l'autorisation « Contents : Read and write »."}}
      catch(x){st.del(TK);m.className="msg err";m.textContent="Pas de connexion à GitHub. Réessayez."}});return}
-   P.innerHTML=`<label>Fichier<input type="file" class="f"></label><label>Titre affiché (facultatif)<input class="ti" maxlength="120" placeholder="Ex. : Programme des cultes de janvier"></label><div class="row"><button type="button" class="go">Ajouter à cette page</button><button type="button" class="sec x">Fermer</button><button type="button" class="sec out">Oublier la clé</button></div><progress hidden></progress><p class="msg"></p>`;
+   P.innerHTML=`<label>Fichiers (un ou plusieurs)<input type="file" class="f" multiple></label><label>Titre affiché (facultatif, pour un seul fichier)<input class="ti" maxlength="120" placeholder="Ex. : Programme des cultes de janvier"></label><div class="row"><button type="button" class="go">Importer sur cette page</button><button type="button" class="sec x">Fermer</button><button type="button" class="sec out">Oublier la clé</button></div><progress hidden></progress><p class="msg"></p>`;
    P.querySelector(".x").addEventListener("click",()=>P.hidden=true);
    P.querySelector(".out").addEventListener("click",()=>{st.del(TK);step()});
-   P.querySelector(".go").addEventListener("click",async e=>{const btn=e.currentTarget,m=P.querySelector(".msg"),f=P.querySelector(".f").files[0],pr=P.querySelector("progress");
-    if(!f){m.className="msg err";m.textContent="Choisissez un fichier.";return}
-    if(f.size>25*1048576){m.className="msg err";m.textContent="Fichier trop lourd (25 Mo au maximum).";return}
-    btn.disabled=true;pr.hidden=false;m.className="msg";m.textContent="Envoi en cours…";
-    try{const safe=f.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"")||"fichier";
-     const path="fichiers/"+pg+"/"+Date.now()+"-"+safe;
-     await gh(BASE+path,{method:"PUT",body:JSON.stringify({message:"Fichier ajouté ("+pg+") : "+f.name,branch:BR,content:await fileB64(f)})});
-     const entry={page:pg,title:P.querySelector(".ti").value.trim(),name:f.name,path,size:f.size,date:today()};
-     const man=await readMan();man.data.files=(man.data.files||[]).filter(x=>x.path!==path);man.data.files.push(entry);await writeMan(man.data,man.sha,"Liste des fichiers : ajout de "+f.name);
-     files=man.data.files;render();m.className="msg ok";m.textContent="Fichier ajouté. Il sera téléchargeable par tous d'ici une à deux minutes.";P.querySelector(".f").value="";P.querySelector(".ti").value=""}
-    catch(x){m.className="msg err";m.textContent=x.status===401||x.status===403?"Clé GitHub refusée ou expirée. Touchez « Oublier la clé » puis enregistrez une nouvelle clé.":x.status===422?"Fichier refusé par GitHub (peut-être trop lourd).":"Échec de l'envoi. Vérifiez la connexion et réessayez."}
+   P.querySelector(".go").addEventListener("click",async e=>{const btn=e.currentTarget,m=P.querySelector(".msg"),F=[...P.querySelector(".f").files],pr=P.querySelector("progress");
+    if(!F.length){m.className="msg err";m.textContent="Choisissez au moins un fichier.";return}
+    const big=F.filter(f=>f.size>25*1048576);if(big.length){m.className="msg err";m.textContent="Trop lourd (25 Mo au maximum) : "+big.map(f=>f.name).join(", ");return}
+    btn.disabled=true;pr.hidden=false;pr.max=F.length+1;pr.value=0;m.className="msg";
+    const added=[],failed=[];const one=F.length===1,title=P.querySelector(".ti").value.trim();let authErr=false;
+    for(const f of F){m.textContent="Import de "+(added.length+failed.length+1)+" sur "+F.length+" : "+f.name+"…";
+     try{const safe=f.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"")||"fichier";
+      const path="fichiers/"+pg+"/"+Date.now()+"-"+safe;
+      await gh(BASE+path,{method:"PUT",body:JSON.stringify({message:"Fichier importé ("+pg+") : "+f.name,branch:BR,content:await fileB64(f)})});
+      added.push({page:pg,title:one?title:"",name:f.name,path,size:f.size,date:today()})}
+     catch(x){failed.push(f.name);if(x.status===401||x.status===403)authErr=true}
+     pr.value++;if(authErr)break}
+    try{if(added.length){const man=await readMan();const paths=new Set(added.map(x=>x.path));man.data.files=(man.data.files||[]).filter(x=>!paths.has(x.path)).concat(added);
+      await writeMan(man.data,man.sha,"Liste des fichiers : import de "+added.length+" fichier(s)");files=man.data.files;render()}
+     pr.value=pr.max;
+     if(authErr){m.className="msg err";m.textContent="Clé GitHub refusée ou expirée. Touchez « Oublier la clé » puis enregistrez une nouvelle clé."}
+     else if(failed.length){m.className="msg err";m.textContent=added.length+" fichier(s) importé(s). Échec pour : "+failed.join(", ")+". Vérifiez la connexion et réessayez."}
+     else{m.className="msg ok";m.textContent=(added.length>1?added.length+" fichiers importés.":"Fichier importé.")+" Ils seront visibles par tous d'ici une à deux minutes.";P.querySelector(".f").value="";P.querySelector(".ti").value=""}}
+    catch(x){m.className="msg err";m.textContent="Les fichiers ont été envoyés mais la liste n'a pas pu être mise à jour. Réessayez."}
     finally{btn.disabled=false;pr.hidden=true}})};
   step()};
- const delFile=async(path,btn)=>{if(!st.get(TK)){alertBox(btn,"Ajoutez d'abord votre clé GitHub avec « Ajouter un fichier ».");return}
+ const delFile=async(path,btn)=>{if(!st.get(TK)){alertBox(btn,"Ajoutez d'abord votre clé GitHub avec « Importer des fichiers ».");return}
   if(btn.dataset.ok!=="1"){btn.dataset.ok="1";btn.textContent="Confirmer";setTimeout(()=>{btn.dataset.ok="";btn.textContent="Supprimer"},4000);return}
   btn.disabled=true;btn.textContent="…";
   try{const man=await readMan();man.data.files=(man.data.files||[]).filter(x=>x.path!==path);await writeMan(man.data,man.sha,"Liste des fichiers : suppression");
