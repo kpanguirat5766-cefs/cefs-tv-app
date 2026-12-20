@@ -3,7 +3,10 @@ package ci.cefs.apotre;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.content.ClipData;
 import android.os.Bundle;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -20,6 +23,9 @@ public class MainActivity extends Activity {
     private WebView web;
     private SwipeRefreshLayout swipe;
     private boolean offline = false;
+    // Choix de fichiers (gestionnaire de fichiers, galerie) pour « Importer des fichiers »
+    private ValueCallback<Uri[]> fileCb;
+    private static final int PICK = 41;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -37,6 +43,24 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         // La page est toujours demandée à nouveau (adresse unique) ; les images restent en cache
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                Intent get = new Intent(Intent.ACTION_GET_CONTENT);
+                get.addCategory(Intent.CATEGORY_OPENABLE);
+                get.setType("*/*");
+                get.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                try {
+                    startActivityForResult(Intent.createChooser(get, "Choisir des fichiers"), PICK);
+                } catch (Exception e) {
+                    fileCb = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -87,6 +111,24 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != PICK || fileCb == null) return;
+        Uri[] out = null;
+        if (res == RESULT_OK && data != null) {
+            ClipData clip = data.getClipData();
+            if (clip != null && clip.getItemCount() > 0) {
+                out = new Uri[clip.getItemCount()];
+                for (int i = 0; i < clip.getItemCount(); i++) out[i] = clip.getItemAt(i).getUri();
+            } else if (data.getData() != null) {
+                out = new Uri[]{data.getData()};
+            }
+        }
+        fileCb.onReceiveValue(out);
+        fileCb = null;
+    }
+
     private long pausedAt = 0;
 
     @Override
@@ -99,7 +141,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (pausedAt > 0 && System.currentTimeMillis() - pausedAt > 60 * 1000L) {
+        if (fileCb == null && pausedAt > 0 && System.currentTimeMillis() - pausedAt > 60 * 1000L) {
             // Ne pas couper la radio si elle joue
             web.evaluateJavascript("(function(){var a=document.getElementById('radio');return !!(a&&!a.paused);})()",
                 v -> { if (!"true".equals(v)) reload(); });
