@@ -562,6 +562,28 @@ main{min-height:calc(100vh - 64px)}
   </div>
 </div></section>
 
+<style>
+.docs{margin-top:36px;max-width:900px;border-top:1px solid var(--line);padding-top:22px}
+.docs h3{font-size:22px;margin:0 0 12px}
+.dlist{display:grid;gap:10px}
+.ditem{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink)}
+.ditem .ic{width:44px;height:44px;border-radius:10px;background:var(--wine);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;text-transform:uppercase}
+.ditem b{display:block;overflow-wrap:anywhere;line-height:1.25}.ditem small{color:var(--soft);font-size:13px}
+.ditem .da{display:flex;gap:6px}
+.ditem a,.ditem button{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#1f8a4c;color:#fff;font:inherit;font-weight:700;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.ditem button.del{background:transparent;color:#c1121f;border:1px solid currentColor}
+@media(max-width:560px){.ditem{grid-template-columns:44px minmax(0,1fr)}.ditem .da{grid-column:1/-1}.ditem .da a{flex:1;justify-content:center}}
+.addf{margin-top:14px;min-height:44px;padding:0 16px;border-radius:999px;border:1px dashed var(--soft);background:transparent;color:var(--soft);font:inherit;font-weight:600;cursor:pointer}
+.dpanel{margin-top:14px;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:16px;display:grid;gap:10px;max-width:520px}
+.dpanel label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.dpanel input{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.dpanel .row{display:flex;flex-wrap:wrap;gap:8px}
+.dpanel button{min-height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--wine);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.dpanel button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.dpanel .msg{margin:0;font-size:14px;font-weight:600;color:var(--soft)}.dpanel .msg.err{color:#c1121f}.dpanel .msg.ok{color:#1f8a4c}
+.dpanel .help{font-size:14px;color:var(--soft);margin:0}
+.dpanel progress{width:100%}
+</style>
 </main>
 
 <style>
@@ -741,6 +763,73 @@ const EV=[];
   const rows=await Promise.all(PG.map(async([k,n])=>[n,await get(k)]));
   document.getElementById("spages").innerHTML=rows.map(([n,c])=>`<div class="srow"><span>${esc(n)}</span><i>${esc(c==null?"—":c)}</i></div>`).join("")};
  L.addEventListener("submit",e=>{e.preventDefault();if(djb("cefs:"+document.getElementById("scode").value.trim())===CODE_H){L.hidden=true;B.hidden=false;load()}else{SE.textContent="Code incorrect."}});
+}
+// ---------- Fichiers à télécharger sur chaque page ----------
+{const OWNER="kpanguirat5766-cefs",REPO="cefs-tv-app",BR="main",BASE="docs/apotre/",MAN="fichiers/index.json";
+ const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/";
+ const RAW="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BR+"/"+BASE;
+ const online=/github\.io$/.test(location.hostname);
+ const TK="cefs-gh-token",ADM="cefs-admin";
+ const st={get:k=>{try{return localStorage.getItem(k)}catch(x){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(x){}},del:k=>{try{localStorage.removeItem(k)}catch(x){}}};
+ const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(x){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(x){}}};
+ let files=[],admin=ss.get(ADM)==="1";
+ const size=n=>n>1048576?(n/1048576).toFixed(1).replace(".",",")+" Mo":Math.max(1,Math.round(n/1024))+" Ko";
+ const ext=n=>(n.split(".").pop()||"").slice(0,4);
+ const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+ const fdate=v=>{const[a,b,c]=v.split("-").map(Number);return new Date(a,b-1,c).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})};
+ const b64u=t=>{const b=new TextEncoder().encode(t);let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)};
+ const ub64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+ const fileB64=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=()=>ko(r.error);r.readAsDataURL(f)});
+ const gh=async(path,opt={})=>{const t=st.get(TK);const r=await fetch(API+path,{...opt,headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+t,...(opt.body?{"Content-Type":"application/json"}:{})},cache:"no-store"});
+  if(r.status===404&&!opt.method)return null;if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}return r.status===204?null:r.json()};
+ const readMan=async()=>{const r=await gh(BASE+MAN+"?ref="+BR);return r?{sha:r.sha,data:JSON.parse(ub64(r.content))}:{sha:null,data:{files:[]}}};
+ const writeMan=async(data,sha,msg)=>gh(BASE+MAN,{method:"PUT",body:JSON.stringify({message:msg,branch:BR,content:b64u(JSON.stringify(data,null,1)),...(sha?{sha}:{})})});
+ // une zone par page (la dernière section de chaque page)
+ const secs={};document.querySelectorAll("[data-page]").forEach(x=>{if(x.dataset.page!=="stats")secs[x.dataset.page]=x});
+ const zones={};
+ for(const[pg,sec]of Object.entries(secs)){const w=sec.querySelector(".wrap")||sec;const z=document.createElement("div");z.className="docs";z.hidden=!online;
+  z.innerHTML=`<h3>Documents à télécharger</h3><div class="dlist"></div><button type="button" class="addf">Ajouter un fichier</button><div class="dpanel" hidden></div>`;
+  w.appendChild(z);zones[pg]=z;z.querySelector(".addf").addEventListener("click",()=>openPanel(pg))}
+ const render=()=>{for(const[pg,z]of Object.entries(zones)){const L=files.filter(f=>f.page===pg).sort((a,b)=>b.date.localeCompare(a.date)||b.path.localeCompare(a.path));
+  const box=z.querySelector(".dlist");z.querySelector("h3").hidden=!L.length;
+  box.innerHTML=L.map(f=>`<div class="ditem"><span class="ic">${esc(ext(f.name))}</span><div><b>${esc(f.title||f.name)}</b><small>${esc(f.name)} · ${esc(size(f.size))} · ${esc(fdate(f.date))}</small></div><div class="da"><a href="${esc(RAW+f.path)}" target="_blank" rel="noopener">Télécharger</a>${admin?`<button type="button" class="del" data-p="${esc(f.path)}">Supprimer</button>`:""}</div></div>`).join("");
+  box.querySelectorAll(".del").forEach(b=>b.addEventListener("click",()=>delFile(b.dataset.p,b)))}};
+ const load=async()=>{if(!online)return;try{const r=await fetch(MAN+"?v="+Date.now(),{cache:"no-store"});if(r.ok){files=(await r.json()).files||[]}}catch(x){}render()};
+ load();
+ // panneau d'ajout, protégé par le code puis par la clé GitHub (enregistrée une fois sur ce téléphone)
+ const openPanel=pg=>{const P=zones[pg].querySelector(".dpanel");P.hidden=false;
+  const step=()=>{if(!admin){P.innerHTML=`<label>Code<input type="password" inputmode="numeric" autocomplete="off" class="c"></label><div class="row"><button type="button" class="go">Valider</button><button type="button" class="sec x">Annuler</button></div><p class="msg"></p>`;
+    const c=P.querySelector(".c");c.focus();const go=()=>{if(djb("cefs:"+c.value.trim())===CODE_H){admin=true;ss.set(ADM,"1");render();step()}else{P.querySelector(".msg").className="msg err";P.querySelector(".msg").textContent="Code incorrect."}};
+    P.querySelector(".go").addEventListener("click",go);c.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go()}});P.querySelector(".x").addEventListener("click",()=>P.hidden=true);return}
+   if(!st.get(TK)){P.innerHTML=`<p class="help">Première fois sur ce téléphone : collez votre clé GitHub (elle commence par github_pat_). Elle restera enregistrée seulement sur cet appareil.</p><label>Clé GitHub<input type="password" autocomplete="off" class="t"></label><div class="row"><button type="button" class="go">Enregistrer la clé</button><button type="button" class="sec x">Annuler</button></div><p class="msg"></p>`;
+    P.querySelector(".x").addEventListener("click",()=>P.hidden=true);
+    P.querySelector(".go").addEventListener("click",async()=>{const m=P.querySelector(".msg"),v=P.querySelector(".t").value.trim();if(!v)return;m.className="msg";m.textContent="Vérification…";st.set(TK,v);
+     try{const r=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO,{headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+v},cache:"no-store"});const j=r.ok?await r.json():null;
+      if(j&&j.permissions&&j.permissions.push){step()}else{st.del(TK);m.className="msg err";m.textContent="Cette clé ne permet pas d'écrire dans le dépôt "+REPO+". Vérifiez l'autorisation « Contents : Read and write »."}}
+     catch(x){st.del(TK);m.className="msg err";m.textContent="Pas de connexion à GitHub. Réessayez."}});return}
+   P.innerHTML=`<label>Fichier<input type="file" class="f"></label><label>Titre affiché (facultatif)<input class="ti" maxlength="120" placeholder="Ex. : Programme des cultes de janvier"></label><div class="row"><button type="button" class="go">Ajouter à cette page</button><button type="button" class="sec x">Fermer</button><button type="button" class="sec out">Oublier la clé</button></div><progress hidden></progress><p class="msg"></p>`;
+   P.querySelector(".x").addEventListener("click",()=>P.hidden=true);
+   P.querySelector(".out").addEventListener("click",()=>{st.del(TK);step()});
+   P.querySelector(".go").addEventListener("click",async e=>{const btn=e.currentTarget,m=P.querySelector(".msg"),f=P.querySelector(".f").files[0],pr=P.querySelector("progress");
+    if(!f){m.className="msg err";m.textContent="Choisissez un fichier.";return}
+    if(f.size>25*1048576){m.className="msg err";m.textContent="Fichier trop lourd (25 Mo au maximum).";return}
+    btn.disabled=true;pr.hidden=false;m.className="msg";m.textContent="Envoi en cours…";
+    try{const safe=f.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"")||"fichier";
+     const path="fichiers/"+pg+"/"+Date.now()+"-"+safe;
+     await gh(BASE+path,{method:"PUT",body:JSON.stringify({message:"Fichier ajouté ("+pg+") : "+f.name,branch:BR,content:await fileB64(f)})});
+     const entry={page:pg,title:P.querySelector(".ti").value.trim(),name:f.name,path,size:f.size,date:today()};
+     const man=await readMan();man.data.files=(man.data.files||[]).filter(x=>x.path!==path);man.data.files.push(entry);await writeMan(man.data,man.sha,"Liste des fichiers : ajout de "+f.name);
+     files=man.data.files;render();m.className="msg ok";m.textContent="Fichier ajouté. Il sera téléchargeable par tous d'ici une à deux minutes.";P.querySelector(".f").value="";P.querySelector(".ti").value=""}
+    catch(x){m.className="msg err";m.textContent=x.status===401||x.status===403?"Clé GitHub refusée ou expirée. Touchez « Oublier la clé » puis enregistrez une nouvelle clé.":x.status===422?"Fichier refusé par GitHub (peut-être trop lourd).":"Échec de l'envoi. Vérifiez la connexion et réessayez."}
+    finally{btn.disabled=false;pr.hidden=true}})};
+  step()};
+ const delFile=async(path,btn)=>{if(!st.get(TK)){alertBox(btn,"Ajoutez d'abord votre clé GitHub avec « Ajouter un fichier ».");return}
+  if(btn.dataset.ok!=="1"){btn.dataset.ok="1";btn.textContent="Confirmer";setTimeout(()=>{btn.dataset.ok="";btn.textContent="Supprimer"},4000);return}
+  btn.disabled=true;btn.textContent="…";
+  try{const man=await readMan();man.data.files=(man.data.files||[]).filter(x=>x.path!==path);await writeMan(man.data,man.sha,"Liste des fichiers : suppression");
+   try{const f=await gh(BASE+path+"?ref="+BR);if(f)await gh(BASE+path,{method:"DELETE",body:JSON.stringify({message:"Fichier supprimé : "+path,branch:BR,sha:f.sha})})}catch(x){}
+   files=man.data.files;render()}catch(x){btn.disabled=false;btn.textContent="Échec";setTimeout(()=>{btn.textContent="Supprimer"},3000)}};
+ const alertBox=(btn,t)=>{btn.textContent="Clé requise";btn.title=t;setTimeout(()=>{btn.textContent="Supprimer"},3000)};
 }
 const pages=[...new Set([...document.querySelectorAll("[data-page]")].map(x=>x.dataset.page))];
 const route=()=>{const h=location.hash.slice(1),cur=pages.includes(h)?h:"accueil";
