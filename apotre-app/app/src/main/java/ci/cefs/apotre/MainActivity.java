@@ -115,6 +115,8 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req != PICK || fileCb == null) return;
+        pausedAt = 0; // ne pas recharger la page au retour de la galerie
+
         Uri[] out = null;
         if (res == RESULT_OK && data != null) {
             ClipData clip = data.getClipData();
