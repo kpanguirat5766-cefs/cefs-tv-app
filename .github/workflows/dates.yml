@@ -1,0 +1,29 @@
+name: Dates des vidéos
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        required: true
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          IDS: ${{ github.event.inputs.ids }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0 Safari/537.36", "Accept-Language": "fr-FR,fr;q=0.9", "Cookie": "CONSENT=YES+1"}
+          out = {}
+          for v in os.environ["IDS"].split(","):
+              try: h = urllib.request.urlopen(urllib.request.Request("https://www.youtube.com/watch?v=" + v, headers=UA), timeout=30).read().decode("utf-8", "ignore")
+              except Exception: h = ""
+              m = re.search(r'"uploadDate":"([^"]+)"', h) or re.search(r'itemprop="uploadDate" content="([^"]+)"', h) or re.search(r'"publishDate":"([^"]+)"', h) or re.search(r'itemprop="datePublished" content="([^"]+)"', h)
+              out[v] = m.group(1)[:10] if m else ""
+          json.dump(out, open("tools/dates.json", "w"), indent=1)
+          PY
+          git config user.name "CEFS TV"; git config user.email "actions@users.noreply.github.com"
+          git add tools/dates.json; git commit -m dates && git pull --rebase -q && git push
