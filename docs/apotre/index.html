@@ -456,7 +456,9 @@ main{min-height:calc(100vh - 64px)}
 .cultes{background:var(--card);border-block:1px solid var(--line)}
 .cultes .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:start}
 .sched{list-style:none;margin:0;padding:0}
-.galerie{grid-column:1/-1;margin-top:28px}
+.galeries{grid-column:1/-1;display:grid;gap:36px;margin-bottom:8px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.galerie{margin:0}
+.gdate{display:block;font-family:"Source Sans 3",sans-serif;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:4px}
 .galerie h3{font-size:clamp(22px,3vw,28px);margin:0 0 2px}.galerie .lead{margin:0 0 14px}
 .ggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gph{padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;display:block}
@@ -480,6 +482,19 @@ main{min-height:calc(100vh - 64px)}
 @media(max-width:760px){.cultes .wrap{grid-template-columns:1fr}}
 </style>
 <section class="band cultes" id="cultes" data-page="cultes"><div class="wrap">
+  <div class="galeries">
+  <div class="galerie">
+    <h3><small class="gdate">Ajouté le 21 décembre 2026</small>Culte du dimanche 20 décembre 2026</h3>
+    <p class="lead">EERI Schekina, Danané</p>
+    <div class="ggrid">
+      <button type="button" class="gph" data-src="cultes/2026-12-20-1.jpg"><img src="cultes/2026-12-20-1.jpg" alt="Culte du dimanche 20 décembre 2026 à l'EERI Schekina de Danané, photo 1" width="1200" height="675" loading="lazy"></button>
+      <button type="button" class="gph" data-src="cultes/2026-12-20-2.jpg"><img src="cultes/2026-12-20-2.jpg" alt="Culte du dimanche 20 décembre 2026 à l'EERI Schekina de Danané, photo 2" width="1200" height="675" loading="lazy"></button>
+      <button type="button" class="gph" data-src="cultes/2026-12-20-3.jpg"><img src="cultes/2026-12-20-3.jpg" alt="Culte du dimanche 20 décembre 2026 à l'EERI Schekina de Danané, photo 3" width="1200" height="675" loading="lazy"></button>
+      <button type="button" class="gph" data-src="cultes/2026-12-20-4.jpg"><img src="cultes/2026-12-20-4.jpg" alt="Culte du dimanche 20 décembre 2026 à l'EERI Schekina de Danané, photo 4" width="1200" height="675" loading="lazy"></button>
+      <button type="button" class="gph" data-src="cultes/2026-12-20-5.jpg"><img src="cultes/2026-12-20-5.jpg" alt="Culte du dimanche 20 décembre 2026 à l'EERI Schekina de Danané, photo 5" width="1200" height="675" loading="lazy"></button>
+    </div>
+  </div>
+  </div>
   <div>
     <h2>Les cultes</h2>
     <p class="lead">Venez adorer avec nous à l'EERI (Église Évangélique de Réveil Internationale), à Danané, quartier Zone. Tous sont les bienvenus.</p>
@@ -490,17 +505,6 @@ main{min-height:calc(100vh - 64px)}
     <li><time>19 h 00</time><div><b>Vendredi</b><br><span class="lead">Culte en semaine</span></div></li>
     <li><time>8 h 30</time><div><b>Dimanche</b><br><span class="lead">Culte dominical</span></div></li>
   </ul>
-  <div class="galerie">
-    <h3>Culte du dimanche 20 décembre 2026</h3>
-    <p class="lead">EERI Schekina, Danané</p>
-    <div class="ggrid">
-      <button type="button" class="gph" data-src="cultes/2026-12-20-1.jpg"><img src="cultes/2026-12-20-1.jpg" alt="Culte du dimanche 20 décembre 2026 à l'EERI Schekina de Danané, photo 1" width="1200" height="675" loading="lazy"></button>
-      <button type="button" class="gph" data-src="cultes/2026-12-20-2.jpg"><img src="cultes/2026-12-20-2.jpg" alt="Culte du dimanche 20 décembre 2026 à l'EERI Schekina de Danané, photo 2" width="1200" height="675" loading="lazy"></button>
-      <button type="button" class="gph" data-src="cultes/2026-12-20-3.jpg"><img src="cultes/2026-12-20-3.jpg" alt="Culte du dimanche 20 décembre 2026 à l'EERI Schekina de Danané, photo 3" width="1200" height="675" loading="lazy"></button>
-      <button type="button" class="gph" data-src="cultes/2026-12-20-4.jpg"><img src="cultes/2026-12-20-4.jpg" alt="Culte du dimanche 20 décembre 2026 à l'EERI Schekina de Danané, photo 4" width="1200" height="675" loading="lazy"></button>
-      <button type="button" class="gph" data-src="cultes/2026-12-20-5.jpg"><img src="cultes/2026-12-20-5.jpg" alt="Culte du dimanche 20 décembre 2026 à l'EERI Schekina de Danané, photo 5" width="1200" height="675" loading="lazy"></button>
-    </div>
-  </div>
 </div></section>
 
 <style>
