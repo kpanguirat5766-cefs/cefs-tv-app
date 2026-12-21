@@ -509,7 +509,7 @@ const ytt = v => (v && v.ytTitle) || "";
 const sub = it => ytt(it && it.video && vid(it.video));
 const dot = (a,b) => a && b ? a + " · " + b : (a || b);
 let liveYtTitle = "";
-const BUILD = "1797895385";
+const BUILD = "1797895965";
 const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const CATS = {"Prière":"--c-priere","Enseignement":"--c-ens","Formation":"--c-form","Culte":"--c-culte","Jeunesse":"--c-jeun","Radio":"--c-radio"};
 const DAY = 86400, SHORT = 600;
@@ -750,8 +750,8 @@ function renderNow(){
 
 /* ===== Écran : la chaîne en continu ===== */
 let watching = false, tuneT = null, onItem = null, seq = null, seqN = 0;
-/* ===== Espace publicitaire : toutes les 15 minutes, jingle puis « Les ouvrages de l'Apôtre Guirat Kpan » ===== */
-const AD_VIDEO = "c2", AD_EVERY = 15;
+/* ===== Espace publicitaire : toutes les 30 minutes, jingle puis « Les ouvrages de l'Apôtre Guirat Kpan » ===== */
+const AD_VIDEO = "c2", AD_EVERY = 30;
 let adActive = false, adBack = null, adSafety = null, adLast = "";
 function startAd(){
   if(!watching || adActive || liveOn() || !ytMain || $("ytWrap").hidden) return;
