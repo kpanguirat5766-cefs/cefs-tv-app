@@ -509,7 +509,7 @@ const ytt = v => (v && v.ytTitle) || "";
 const sub = it => ytt(it && it.video && vid(it.video));
 const dot = (a,b) => a && b ? a + " · " + b : (a || b);
 let liveYtTitle = "";
-const BUILD = "1797894718";
+const BUILD = "1797895385";
 const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const CATS = {"Prière":"--c-priere","Enseignement":"--c-ens","Formation":"--c-form","Culte":"--c-culte","Jeunesse":"--c-jeun","Radio":"--c-radio"};
 const DAY = 86400, SHORT = 600;
@@ -1137,7 +1137,7 @@ const PLAY = '<span class="play"><svg width="20" height="22" viewBox="0 0 20 22"
 const lenOf = v => (v.dur||0) <= SHORT ? "courte" : "longue";
 /* Vidéothèque en déroulé : toutes les vidéos, une rangée qui défile par catégorie */
 const LOCK_VOD = true; /* les vidéos ne se lancent pas à la demande : seule la chaîne joue */
-const CAT_ORDER = ["CEFS TV","EERI","Chaîne YouTube","Enseignement","Prière","Louange","Enseignement","Film","Documentaire"];
+const CAT_ORDER = ["CEFS TV","René Kpan · Cultes","René Kpan · Séries d'enseignement","René Kpan · Grâce et vie chrétienne","René Kpan · Mission et évangélisation","René Kpan · Messages sur le Covid-19","René Kpan · Événements","EERI","Chaîne YouTube","Enseignement","Prière","Louange","Enseignement","Film","Documentaire"];
 function renderVideos(){
   const all = state.videos.slice();
   if(!all.length){ $("vgrid").innerHTML = `<div class="empty"><b>Les premières vidéos arrivent</b>Elles apparaîtront ici dès leur ajout.</div>`; return; }
@@ -1146,10 +1146,10 @@ function renderVideos(){
   const cats = [...new Set(list.map(v=>v.cat||"Autres"))].sort((x,y)=>{ const i=CAT_ORDER.indexOf(x), j=CAT_ORDER.indexOf(y); return (i<0?99:i)-(j<0?99:j); });
   const label = c => ({"Prière":"Prières et enseignements","Louange":"Louange et adoration","Film":"Films","Documentaire":"Documentaires","Enseignement":"Enseignements","Chaîne YouTube":"Nouveautés de la chaîne YouTube","EERI":"Messages de l'Apôtre René Kpan (EERI)"})[c] || c;
   $("vgrid").innerHTML = cats.map(c=>{
-    const vs = list.filter(v=>(v.cat||"Autres")===c);
+    const vs = list.filter(v=>(v.cat||"Autres")===c).sort((a,b)=>(a.ord??999)-(b.ord??999));
     return `<div class="vrow"><div class="vrowhead"><h3>${esc(label(c))}</h3><span>${vs.length} vidéo${vs.length>1?"s":""}</span><span class="vnav"><button type="button" class="vbtn" data-scroll="-1" aria-label="Précédentes">‹</button><button type="button" class="vbtn" data-scroll="1" aria-label="Suivantes">›</button></span></div><div class="vstrip">${vs.map(v=>{
       const thumb = v.src==="youtube" ? `<img src="https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg" alt="" loading="lazy">` : `<span class="mark">CEFS TV</span>`;
-      return `<button class="vcard locked" type="button" data-play="${esc(v.id)}"><div class="thumb">${thumb}<span class="lock">🔒 Verrouillée</span>${v.dur?`<span class="badge">${lenOf(v)==="courte"?"Courte":"Longue"}</span><span class="badge b">${fmtClip(v.dur)}</span>`:""}</div><b>${esc(v.title)}</b></button>`;
+      return `<button class="vcard locked" type="button" data-play="${esc(v.id)}"><div class="thumb">${thumb}<span class="lock">🔒 Verrouillée</span>${v.dur?`<span class="badge">${lenOf(v)==="courte"?"Courte":"Longue"}</span><span class="badge b">${fmtClip(v.dur)}</span>`:""}</div><b>${esc(v.title)}</b>${v.when?`<small style="display:block;color:var(--muted);font-weight:400;margin-top:2px">${esc(v.when)}</small>`:""}</button>`;
     }).join("")}</div></div>`;
   }).join("");
 }
