@@ -509,7 +509,7 @@ const ytt = v => (v && v.ytTitle) || "";
 const sub = it => ytt(it && it.video && vid(it.video));
 const dot = (a,b) => a && b ? a + " · " + b : (a || b);
 let liveYtTitle = "";
-const BUILD = "1797895965";
+const BUILD = "1797941686";
 const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const CATS = {"Prière":"--c-priere","Enseignement":"--c-ens","Formation":"--c-form","Culte":"--c-culte","Jeunesse":"--c-jeun","Radio":"--c-radio"};
 const DAY = 86400, SHORT = 600;
@@ -589,19 +589,27 @@ function locate(d, x){
   if(up && (!L.cur || up.s <= L.end)){ if(L.cur) L.end = up.s; L.next = up; L.nextAt = up.s; }
   return L;
 }
-function baseLocate(d, x){
-  const p = plan(d);
+/* Pauses publicitaires communes à tous les appareils : pendant la pub, l'horloge du programme s'arrête */
+const AD_EVERY = 30;
+function adLen(){ const v = vid("c2"); return (v && v.dur ? v.dur : 120) + 8; }
+function adWindows(d){ const F = fixedOf(d), A = adLen(), out = [];
+  for(let a=0; a<DAY; a+=AD_EVERY*60){ if(!F.some(f=>a>=f.s && a<f.e)) out.push([a, a+A]); } return out; }
+function inAd(d, x){ return adWindows(d).find(w=>x>=w[0] && x<w[1]) || null; }
+function progT(d, x){ let t = x; for(const w of adWindows(d)){ if(w[0] >= x) break; t -= Math.min(x, w[1]) - w[0]; } return t; }
+function baseLocate(d, xw){
+  const p = plan(d), x = progT(d, xw);
   if(!p.items.length) return {p};
   if(x < p.s0) return {p, next:p.items[0], nextAt:p.s0};
   let rel = x - p.s0, pass = 0;
   if(rel >= p.total){ if(!p.loop) return {p}; pass = Math.floor(rel/p.total); rel %= p.total; }
   const i = p.items.findIndex(it=>rel < it.e - p.s0);
   const it = p.items[i], base = p.s0 + pass*p.total;
-  const start = base + it.s - p.s0, end = Math.min(DAY, base + it.e - p.s0);
-  if(start >= DAY) return {p};
+  const ps = base + it.s - p.s0, pe = base + it.e - p.s0;
+  if(ps >= DAY) return {p};
+  const start = xw - (x - ps), end = Math.min(DAY, xw + (pe - x));
   let next = p.items[i+1] || (p.loop ? p.items[0] : null);
   if(end >= DAY) next = null;
-  return {p, cur:it, idx:i, pass, start, end, off:x-start, next, nextAt: next ? end : null};
+  return {p, cur:it, idx:i, pass, start, end, off:x-ps, next, nextAt: next ? end : null};
 }
 function upcoming(day, x){
   const L = locate(day, x);
@@ -751,37 +759,27 @@ function renderNow(){
 /* ===== Écran : la chaîne en continu ===== */
 let watching = false, tuneT = null, onItem = null, seq = null, seqN = 0;
 /* ===== Espace publicitaire : toutes les 30 minutes, jingle puis « Les ouvrages de l'Apôtre Guirat Kpan » ===== */
-const AD_VIDEO = "c2", AD_EVERY = 30;
+const AD_VIDEO = "c2";
 let adActive = false, adBack = null, adSafety = null, adLast = "";
 function startAd(){
   if(!watching || adActive || liveOn() || !ytMain || $("ytWrap").hidden) return;
   const ad = vid(AD_VIDEO); if(!ad || !ad.yt) return;
-  const {day,s} = nowAbj(), L = locate(day,s);
-  if(L.fx) return;                                   // pas de publicité pendant les rendez-vous (films, documentaires, mission)
-  let pos = 0, cur = ""; try{ pos = ytMain.getCurrentTime()||0; cur = ytMain.getVideoData().video_id; }catch(_){}
-  if(cur === ad.yt) return;
-  const p = plan(day), idx = seq && seq.d===day ? seq.idx : (L.idx!=null && L.idx>=0 ? L.idx : 0);
-  adBack = {d:day, idx, pos}; adActive = true; clearTimeout(tuneT); $("lTag").textContent = "PUB"; renderNow();
+  const {day,s} = nowAbj(), w = inAd(day, s); if(!w) return;
+  adActive = true; clearTimeout(tuneT); $("lTag").textContent = "PUB"; renderNow();
   try{ ytMain.pauseVideo(); }catch(_){}
-  bumper("Espace publicitaire", "Les ouvrages de l'Apôtre Guirat Kpan", 5000);
+  const into = s - w[0], bw = Math.max(0, 5 - into);
+  if(bw > 0.5) bumper("Espace publicitaire", "Les ouvrages de l'Apôtre Guirat Kpan", bw*1000);
   setTimeout(()=>{ if(!adActive) return;
     $("lT").textContent = ad.title; $("lH").textContent = "Publicité";
-    ytState = -1; try{ ytMain.loadVideoById({videoId:ad.yt, startSeconds:0}); }catch(_){ endAd(); } }, 5000);
-  adSafety = setTimeout(endAd, 8*60*1000);           // sécurité : jamais plus de 8 minutes
+    ytState = -1; try{ ytMain.loadVideoById({videoId:ad.yt, startSeconds:Math.max(0, Math.floor(nowAbj().s - w[0] - 5))}); }catch(_){ endAd(); } }, bw*1000);
+  clearTimeout(adSafety); adSafety = setTimeout(endAd, Math.max(1, w[1] - s)*1000);   // fin de la pub à la même seconde partout
 }
 function endAd(){
   if(!adActive) return; adActive = false; clearTimeout(adSafety); $("lTag").textContent = "EN DIRECT"; renderNow();
-  const B = adBack; adBack = null;
-  if(B && !liveOn()){ const {s} = nowAbj(); seq = {d:B.d, idx:B.idx, t0: s - B.pos, n:++seqN, skipFx:null}; }  // reprise là où le programme s'était arrêté
-  bumper("CEFS TV", "Reprise du programme", 2500);
+  bumper("CEFS TV", "Reprise du programme", 2000);
   onItem = null; tune();
 }
-setInterval(()=>{
-  const n = new Date(), m = n.getUTCMinutes();
-  if(m % AD_EVERY !== 0 || n.getUTCSeconds() > 40) return;
-  const k = n.toISOString().slice(0,16); if(k === adLast) return; adLast = k;
-  startAd();
-}, 10000);
+setInterval(()=>{ if(!adActive && watching){ const {day,s} = nowAbj(); if(inAd(day, s)) startAd(); } }, 2000);
 const tv = $("tv");
 function showLayer(which){
   $("unmute").hidden = !(muted && (which==="yt" || which==="mp4"));
@@ -798,6 +796,8 @@ function tune(){
   const {day,s} = nowAbj(); let L = locate(day,s);
   /* Enchaînement : après la fin d'une vidéo, la suivante de la liste démarre au début */
   if(seq && (seq.d !== day || (L.fx && L.fx !== seq.skipFx) || liveOn() || s < seq.t0)) seq = null;
+  if(seq){ const it0 = plan(day).items[seq.idx % Math.max(1, plan(day).items.length)], v0 = it0 && it0.video && vid(it0.video); if(v0 && v0.dur) seq = null; }
+  if(!liveOn() && !adActive && inAd(day, s) && ytMain && !$("ytWrap").hidden){ startAd(); if(adActive) return; }
   if(seq){ const p = plan(day); if(p.items.length){ const it = p.items[seq.idx % p.items.length];
     const up = fixedOf(day).find(f=>f.s > s);
     L = {p, cur:it, idx:seq.idx % p.items.length, pass:0, start:seq.t0, end:seq.t0 + it.dur, off:s - seq.t0, seq:true, upAt: up ? up.s : null}; } else seq = null; }
@@ -863,25 +863,30 @@ function learnDur(force){
   let d = 0, id = ""; try{ d = Math.round(ytMain.getDuration()||0); id = ytMain.getVideoData().video_id; }catch(_){}
   if(force && !d){ try{ d = Math.round(ytMain.getCurrentTime()||0); }catch(_){} }
   const v = state.videos.find(x=>x.yt===id); if(!v || d < 5) return false;
-  if(v.dur && Math.abs(v.dur - d) <= 3) return false;
-  v.dur = d; probed[id] = d; try{ store.set("cefs-dur", JSON.stringify(probed)); }catch(_){}
-  renderGrid(); renderNow && renderNow();
-  return true;
+  shareDur(id, d);
+  return false;
+}
+/* Chaque appareil qui connaît la vraie durée la partage ; elle est ensuite publiée pour tous (même grille partout) */
+function shareDur(yt, d){
+  if(!yt || !(d > 5)) return; const k = "cefs-dshare-" + yt; if(store.get(k)) return; store.set(k, "1");
+  fetch(`https://abacus.jasoncameron.dev/create/cefstv-kpan/d-${encodeURIComponent(yt)}?initializer=${Math.round(d)}`).catch(()=>{});
 }
 function onClipEnded(){
-  if(adActive){ endAd(); return; }
+  if(adActive){ try{ ytMain.pauseVideo(); }catch(_){} return; }   // la pub reprend le programme à l'heure prévue
   // Fin de la vidéo : la suivante de la liste démarre aussitôt, depuis le début.
   const {day,s} = nowAbj(); clearTimeout(tuneT); onItem = null;
   const L = locate(day,s), p = plan(day);
   learnDur(true);
-  if(!liveOn() && p.items.length){
+  const ci = seq && seq.d===day && p.items.length ? p.items[seq.idx % p.items.length] : L.cur, ve = ci && ci.video && vid(ci.video); let chained = false;
+  if(!liveOn() && p.items.length && !(ve && ve.dur) && !L.fx){   // durée encore inconnue : on enchaîne
     let idx;
     if(seq && seq.d===day && !L.fx) idx = seq.idx;            // on suivait déjà la liste
     else if(L.fx || (seq && seq.skipFx)){ const a = baseLocate(day, s); idx = a.cur ? a.idx - 1 : -1; } // après un film ou un documentaire
     else idx = L.idx!=null && L.idx>=0 ? L.idx : -1;
-    seq = {d:day, idx:(idx + 1 + p.items.length) % p.items.length, t0:s, n:++seqN, skipFx: L.fx || null};
+    seq = {d:day, idx:(idx + 1 + p.items.length) % p.items.length, t0:s, n:++seqN, skipFx: L.fx || null}; chained = true;
   }
-  tuneT = setTimeout(tune, 300);
+  if(chained){ tuneT = setTimeout(tune, 300); return; }
+  { const L2 = locate(day, s); tuneT = setTimeout(tune, Math.max(300, ((L2.end||s) - s)*1000 + 300)); }
 }
 tv.addEventListener("ended", onClipEnded);
 function soundOn(){ muted = false; tv.muted = false; try{ ytMain && ytMain.unMute(); ytMain && ytMain.setVolume(100); }catch(_){} $("unmute").hidden = true; }
@@ -1415,13 +1420,13 @@ $("vList").addEventListener("click", async e=>{
 
 /* Durée inconnue d'une vidéo YouTube : on la mesure dans le navigateur */
 const probed = (()=>{ try{ return JSON.parse(store.get("cefs-dur")||"{}"); }catch(_){ return {}; } })(); let probing = false;
-function applyProbed(){ state.videos.forEach(v=>{ if(!v.dur && probed[v.yt]) v.dur = probed[v.yt]; }); }
+function applyProbed(){}
 async function autoProbe(){
   if(probing) return; probing = true;
   for(const v of state.videos){
     if(v.src!=="youtube" || v.dur || probed[v.yt]===0) continue;
     const d = await probeDuration(v.yt); probed[v.yt] = d>0 ? Math.round(d) : 0; if(d>0) store.set("cefs-dur", JSON.stringify(probed));
-    if(d>0){ applyProbed(); renderAll(); }
+    if(d>0) shareDur(v.yt, d);
   }
   probing = false;
 }

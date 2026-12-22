@@ -1,27 +1,31 @@
-name: Mesurer la durée des vidéos
-
+name: Durées partagées par les appareils
 on:
   workflow_dispatch:
-
+  schedule:
+    - cron: "7,37 * * * *"
 permissions:
   contents: write
-
 jobs:
-  durees:
+  d:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: Lire les durées avec le lecteur YouTube
-        run: |
-          npm install --no-save --no-audit --no-fund playwright@1.48.2
-          npx playwright install --with-deps chromium
-          node tools/durees.mjs
-      - name: Enregistrer
-        run: |
-          git config user.name "CEFS TV"
-          git config user.email "actions@users.noreply.github.com"
-          git add docs/data
-          git diff --cached --quiet || (git commit -m "Durées des vidéos mises à jour" && git push)
+      - run: |
+          python3 - <<'PY'
+          import json, time, urllib.request, urllib.parse
+          p = "docs/data/tv.json"; d = json.load(open(p)); n = 0
+          for v in d["videos"]:
+              if v.get("src") != "youtube" or v.get("dur"): continue
+              try:
+                  r = json.loads(urllib.request.urlopen("https://abacus.jasoncameron.dev/get/cefstv-kpan/d-" + urllib.parse.quote(v["yt"]), timeout=15).read())
+                  x = int(r.get("value") or 0)
+                  if 5 < x < 6*3600: v["dur"] = x; n += 1
+              except Exception: pass
+              time.sleep(0.4)
+          if n:
+              d["rev"] = int(time.time()*1000); json.dump(d, open(p, "w"), ensure_ascii=False)
+          print("durées ajoutées :", n)
+          PY
+          git config user.name "CEFS TV"; git config user.email "actions@users.noreply.github.com"
+          git add docs/data/tv.json
+          git diff --cached --quiet || (git commit -m "Durées des vidéos (partagées par les appareils)" && git pull --rebase -q && git push)
