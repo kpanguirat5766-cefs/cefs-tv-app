@@ -1,0 +1,45 @@
+name: Durées (essai)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q yt-dlp
+          python3 - <<'PY'
+          import json, re, subprocess, urllib.request
+          d = json.load(open("docs/data/tv.json"))
+          ids = [v["yt"] for v in d["videos"] if v.get("src")=="youtube"]
+          out = {}; log = []
+          UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0 Safari/537.36"}
+          def get(u):
+              try: return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=12).read().decode("utf-8","ignore")
+              except Exception as e: return ""
+          inst = ["https://inv.nadeko.net","https://invidious.nerdvpn.de","https://yewtu.be","https://invidious.privacyredirect.com","https://iv.nboeck.de"]
+          pip = ["https://pipedapi.kavin.rocks","https://pipedapi.adminforge.de","https://api.piped.private.coffee"]
+          for i,v in enumerate(ids):
+              x = 0; how = ""
+              h = get("https://www.youtube.com/watch?v="+v)
+              m = re.search(r'"lengthSeconds":"(\d+)"', h)
+              if m: x = int(m.group(1)); how = "watch"
+              if not x:
+                  for b in inst:
+                      try: x = int(json.loads(get(b+"/api/v1/videos/"+v+"?fields=lengthSeconds"))["lengthSeconds"]); how=b; break
+                      except Exception: pass
+              if not x:
+                  for b in pip:
+                      try: x = int(json.loads(get(b+"/streams/"+v))["duration"]); how=b; break
+                      except Exception: pass
+              if not x:
+                  try:
+                      r = subprocess.run(["yt-dlp","--skip-download","--print","duration","--extractor-args","youtube:player_client=tv,web_safari,mweb","https://youtu.be/"+v],capture_output=True,text=True,timeout=40)
+                      x = int(float(r.stdout.strip().splitlines()[-1])); how="ytdlp"
+                  except Exception: pass
+              out[v] = x; log.append(f"{v} {x} {how}"); print(v, x, how, flush=True)
+          json.dump({"d": out, "log": log}, open("tools/durees2.json","w"), indent=1)
+          PY
+          git config user.name "CEFS TV"; git config user.email "actions@users.noreply.github.com"
+          git add tools/durees2.json; git commit -m durees2 && git pull --rebase -q && git push
