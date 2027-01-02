@@ -45,6 +45,7 @@ public class Radio extends Service {
     private AudioFocusRequest demande;
     private boolean recepteurActif = false;
     private int essais = 0;
+    private android.graphics.Bitmap pochette;
 
     private final BroadcastReceiver casque = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { arreter(ARRET); }
@@ -79,9 +80,11 @@ public class Radio extends Service {
             getSystemService(NotificationManager.class).createNotificationChannel(ch);
         }
         session = new MediaSession(this, "CEFS Radio");
+        pochette = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.radio_pochette);
         session.setMetadata(new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, getString(R.string.radio_nom))
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, getString(R.string.app_name)).build());
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, getString(R.string.app_name))
+                .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, pochette).build());
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { if (etat == ARRET || etat == ERREUR) jouer(Radio.this); }
             @Override public void onPause() { arreter(ARRET); }
@@ -186,7 +189,7 @@ public class Radio extends Service {
         PendingIntent couper = PendingIntent.getService(this, 52, new Intent(this, Radio.class).setAction(STOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CANAL) : new Notification.Builder(this);
-        b.setSmallIcon(R.drawable.ic_radio).setColor(0xFFD3352A)
+        b.setSmallIcon(R.drawable.ic_radio).setLargeIcon(pochette).setColor(0xFFD3352A)
                 .setContentTitle(getString(R.string.radio_nom))
                 .setContentText(getString(etat == LECTURE ? R.string.radio_lecture : R.string.radio_connexion))
                 .setContentIntent(ouvrir).setOngoing(true).setShowWhen(false)
