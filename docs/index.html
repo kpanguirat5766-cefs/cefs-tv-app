@@ -238,15 +238,6 @@ footer{margin-top:48px;color:var(--muted);font-size:14px;border-top:1px solid va
 @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.livenow{animation:none}}
 .liveadm{align-self:flex-start;background:transparent;color:var(--on-studio-muted);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;font-weight:600;font-size:14px;cursor:pointer}
-.stats{flex-shrink:0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface)}
-.stat b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
-.stat span{color:var(--muted);font-size:14px}
-.stat.on b{color:var(--onair)}
-.sbars{flex-shrink:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:150px;min-height:150px;padding-top:8px}
-.sbars div{height:150px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12px;color:var(--muted)}
-.sbars i{display:block;width:100%;max-width:34px;background:var(--onair);border-radius:4px 4px 0 0;min-height:2px}
-.sbars em{font-style:normal;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .stopbig{background:var(--onair);border-color:var(--onair);color:#fff;font-size:18px;padding:14px;width:100%;font-weight:700}
 .liveadm:hover{color:var(--on-studio);border-color:var(--onair)}
 .livestate{border-radius:8px;padding:10px 12px;font-weight:700;background:var(--bg)}
@@ -314,7 +305,7 @@ footer{margin-top:48px;color:var(--muted);font-size:14px;border-top:1px solid va
       </div>
       <div class="next"><div class="lbl">Ensuite</div><b id="nextTitle">—</b><span id="nextMeta"></span></div>
       <div class="clock" id="clock"></div>
-      <span style="display:flex;gap:6px;flex-wrap:wrap"><button class="liveadm" id="liveAdm" type="button">🎥 Direct</button><button class="liveadm" id="statsAdm" type="button">📊 Statistiques</button><button class="liveadm" id="addAdm" type="button">➕ Ajouter des vidéos</button></span>
+      <span style="display:flex;gap:6px;flex-wrap:wrap"><button class="liveadm" id="liveAdm" type="button">🎥 Direct</button><button class="liveadm" id="addAdm" type="button">➕ Ajouter des vidéos</button></span>
     </aside>
   </div>
 
@@ -381,15 +372,6 @@ Regardez, priez avec nous et partagez ce lien autour de vous. Une vidéo partag�
   </div>
 </dialog>
 
-<dialog id="statsDlg" aria-label="Statistiques" style="width:min(480px,calc(100vw - 32px))">
-  <div class="dhead"><h3>Statistiques</h3><span style="display:flex;gap:6px"><button class="btn small" type="button" id="statsRefresh">Actualiser</button><button class="btn small" type="button" data-close>Fermer</button></span></div>
-  <div class="dbody">
-    <div class="stats" id="statsBox"></div>
-    <div class="sbars" id="statsDays"></div>
-    <div id="statsGeo"></div>
-    <p class="hint" style="margin:0">Chiffres anonymes, comptés par appareil (téléphone, ordinateur). Une famille devant le même écran compte pour un. Visible seulement par l'administrateur.</p>
-  </div>
-</dialog>
 
 <dialog id="shareDlg" aria-label="Partager CEFS TV" style="width:min(440px,calc(100vw - 32px))">
   <div class="dhead"><h3>Partager CEFS TV</h3><button class="btn small" type="button" data-close>Fermer</button></div>
@@ -910,74 +892,8 @@ $("liveAdm").addEventListener("click", ()=>{
   if(isUnlocked()) return openLive();
   afterPin = openLive; openPin(state.pin ? "check" : "create");
 });
-/* ===== Statistiques anonymes (comptage par appareil) ===== */
+/* Service qui signale le début et la fin du direct */
 const STATS = "https://abacus.jasoncameron.dev", NS = "cefstv-kpan";
-const ymd = d => d.toISOString().slice(0,10).replace(/-/g,"");
-const bucket = d => ymd(d) + String(d.getUTCHours()).padStart(2,"0") + String(Math.floor(d.getUTCMinutes()/5)*5).padStart(2,"0");
-function hit(k){ try{ fetch(`${STATS}/hit/${NS}/${k}`, {mode:"cors", cache:"no-store", keepalive:true}).catch(()=>{}); }catch(_){} }
-async function getCount(k){ try{ const r = await fetch(`${STATS}/get/${NS}/${k}`, {cache:"no-store"}); if(!r.ok) return 0; const j = await r.json(); return +j.value||0; }catch(_){ return null; } }
-let lastBeat = "";
-function countVisit(){
-  const now = new Date();
-  if(!store.get("cefs-seen")){ store.set("cefs-seen","1"); hit("appareils"); }
-  const day = ymd(now); if(store.get("cefs-day") !== day){ store.set("cefs-day", day); hit("jour-" + day); }
-  if(store.get("cefs-geo-day") !== day) countPlace(day);   // lieu compté une fois par jour, séparément
-}
-/* Localisation approximative (pays, grande ville), une fois par jour et par appareil, comptée sans rien garder de personnel */
-const GEO_COUNTRIES = {CI:"Côte d'Ivoire",BF:"Burkina Faso",ML:"Mali",SN:"Sénégal",GN:"Guinée",TG:"Togo",BJ:"Bénin",NE:"Niger",GH:"Ghana",LR:"Liberia",NG:"Nigeria",CM:"Cameroun",GA:"Gabon",CG:"Congo",CD:"RD Congo",CF:"Centrafrique",TD:"Tchad",MA:"Maroc",TN:"Tunisie",DZ:"Algérie",FR:"France",BE:"Belgique",CH:"Suisse",IT:"Italie",ES:"Espagne",DE:"Allemagne",GB:"Royaume-Uni",CA:"Canada",US:"États-Unis"};
-const GEO_CITIES = ["Abidjan","Yamoussoukro","Bouaké","Daloa","Man","Biankouma","Danané","Zouan-Hounien","Duékoué","Guiglo","San-Pédro","Korhogo","Gagnoa","Divo","Soubré","Abengourou","Odienné","Séguéla","Bondoukou","Touba"];
-const slug = s => String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-async function countPlace(day){
-  try{
-    const r = await fetch("https://get.geojs.io/v1/ip/geo.json", {cache:"no-store"}); const g = await r.json();
-    if(!g || !g.country_code) return;
-    store.set("cefs-geo-day", day);
-    const cc = GEO_COUNTRIES[g.country_code] ? g.country_code : "XX";
-    hit("pays-" + cc); hit("pays-" + day + "-" + cc);
-    if(cc === "CI"){ const c = GEO_CITIES.find(x => slug(x) === slug(g.city)); const k = c ? slug(c) : "autres"; hit("ville-" + k); hit("ville-" + day + "-" + k); }
-  }catch(_){}
-}
-function heartbeat(){
-  if(document.hidden || !watching) return;
-  const b = bucket(new Date()); if(b === lastBeat) return; lastBeat = b; hit("ecoute-" + b);
-}
-setInterval(heartbeat, 20000);
-document.addEventListener("visibilitychange", heartbeat);
-async function openGeo(){
-  const box = $("statsGeo"); box.innerHTML = `<p class="hint">Chargement des lieux…</p>`;
-  const day = ymd(new Date()), cc = Object.keys(GEO_COUNTRIES).concat("XX"), cities = GEO_CITIES.map(slug).concat("autres");
-  const name = c => c==="XX" ? "Autres pays" : GEO_COUNTRIES[c], cname = (c,i) => i < GEO_CITIES.length ? GEO_CITIES[i] : "Autres villes";
-  const res = {}, get1 = async k => (await getCount(k)) || 0;
-  async function batch(keys){ for(let i=0; i<keys.length; i+=20){ const part = keys.slice(i,i+20), v = await Promise.all(part.map(get1)); part.forEach((k,j)=>res[k]=v[j]); draw(); if(i+20 < keys.length) await new Promise(r=>setTimeout(r,7000)); } }
-  const table = (title, rows) => rows.length ? `<h4 style="margin:14px 0 6px">${title}</h4><table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="color:var(--muted)"><td></td><td style="text-align:right">Aujourd'hui</td><td style="text-align:right">Total</td></tr>${rows.map(r=>`<tr style="border-top:1px solid var(--line)"><td style="padding:6px 0">${esc(r[0])}</td><td style="text-align:right">${r[1]==null?"…":r[1]}</td><td style="text-align:right;font-weight:700">${r[2]}</td></tr>`).join("")}</table>` : "";
-  let loading = true;
-  function draw(){
-    const rowsP = cc.map(c=>[name(c), res["pays-"+day+"-"+c], res["pays-"+c]]).filter(r=>r[2]>0).sort((a,b)=>b[2]-a[2]);
-    const rowsV = cities.map((c,i)=>[cname(c,i), res["ville-"+day+"-"+c], res["ville-"+c]]).filter(r=>r[2]>0).sort((a,b)=>b[2]-a[2]);
-    box.innerHTML = (table("📍 Pays des téléspectateurs", rowsP) + table("🏙️ Villes de Côte d'Ivoire", rowsV)) + (loading ? `<p class="hint">Chargement des lieux…</p>` : "") || `<p class="hint">Pas encore de lieux : ils s'affichent dès les prochaines visites.</p>`;
-  }
-  await batch(cc.map(c=>"pays-"+c).concat(cities.map(c=>"ville-"+c)));          // totaux d'abord
-  const nz = cc.filter(c=>res["pays-"+c]>0).map(c=>"pays-"+day+"-"+c).concat(cities.filter(c=>res["ville-"+c]>0).map(c=>"ville-"+day+"-"+c));
-  if(nz.length){ await new Promise(r=>setTimeout(r,7000)); await batch(nz); }      // puis aujourd'hui, seulement pour les lieux connus
-  loading = false; draw();
-  if(!box.innerHTML.trim()) box.innerHTML = `<p class="hint">Pas encore de lieux : ils s'affichent dès les prochaines visites.</p>`;
-}
-async function openStats(){
-  setTimeout(openGeo, 300);
-  $("statsBox").innerHTML = `<div class="stat"><b>…</b><span>Chargement</span></div>`; $("statsDays").innerHTML = "";
-  $("statsDlg").open || $("statsDlg").showModal();
-  const now = new Date(), prev = new Date(now - 300000), days = [];
-  for(let i=6;i>=0;i--){ days.push(new Date(now - i*86400000)); }
-  const [c1, c2, total, ...per] = await Promise.all([getCount("ecoute-"+bucket(now)), getCount("ecoute-"+bucket(prev)), getCount("appareils"), ...days.map(d=>getCount("jour-"+ymd(d)))]);
-  if(c1===null && total===null){ $("statsBox").innerHTML = `<div class="stat" style="grid-column:1/-1"><b>—</b><span>Statistiques indisponibles pour le moment. Vérifiez la connexion puis « Actualiser ».</span></div>`; return; }
-  const live = Math.max(c1||0, c2||0), today = per[per.length-1]||0, week = per.reduce((a,b)=>a+(b||0),0);
-  $("statsBox").innerHTML = `<div class="stat on"><b>${live}</b><span>en ce moment</span></div><div class="stat"><b>${today}</b><span>aujourd'hui</span></div><div class="stat"><b>${week}</b><span>visites sur 7 jours</span></div><div class="stat"><b>${total||0}</b><span>appareils au total</span></div>`;
-  const mx = Math.max(1, ...per.map(x=>x||0)), J = ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
-  $("statsDays").innerHTML = per.map((x,i)=>`<div><em>${x||0}</em><i style="height:${Math.round((x||0)/mx*100)}%"></i>${J[days[i].getUTCDay()]}</div>`).join("");
-}
-/* Statistiques TV et radio : page à part, protégée par le même code */
-$("statsAdm").addEventListener("click", ()=>{ window.open("statistiques.html", "_blank"); });
-$("statsRefresh").addEventListener("click", openStats);
 function openAdd(){
   const A = state.addSpace || {};
   $("addFolder").href = "https://drive.google.com/drive/folders/" + (A.folder||"");
@@ -1444,7 +1360,7 @@ try{ const c = store.get("cefs-cache"); if(c) adopt(JSON.parse(c)); }catch(_){}
 applyProbed();
 renderAll(); autoProbe();
 watching = true; getMainPlayer(); tune();
-countVisit(); setTimeout(heartbeat, 3000); pollLive();
+pollLive();
 function refresh(){ fetch("data/tv.json?t="+Date.now(), {cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{ if(d){
   if(d.build && d.build !== BUILD && new URLSearchParams(location.search).get("v") !== d.build){ location.replace(location.pathname + "?v=" + d.build + location.hash); return; }
   adopt(d); store.set("cefs-cache", JSON.stringify(state)); autoProbe(); } }).catch(()=>{}); }

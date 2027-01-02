@@ -673,18 +673,6 @@ const fail=()=>{ui(false,"");st.innerHTML='Lecture impossible ici. <a href="'+LI
 const start=()=>{pl.classList.add("on");ui(true,"Connexion…");au.src=STREAM+"?t="+Date.now();const p=au.play();if(p)p.catch(fail)};
 const stop=()=>{au.pause();au.removeAttribute("src");au.load();ui(false,"En pause")};
 au.addEventListener("playing",()=>ui(true,"En direct"));
-/* Comptage anonyme des auditeurs, par appareil et par tranche de 5 minutes */
-const hitR=k=>{try{fetch("https://abacus.jasoncameron.dev/hit/cefstv-kpan/radio-"+k,{cache:"no-store",keepalive:true}).catch(()=>{})}catch(_){}};
-const unR=(k,v)=>{try{if(localStorage.getItem(k)===v)return false;localStorage.setItem(k,v)}catch(_){}return true};let tR="";
-const compteR=()=>{if(au.paused||!au.getAttribute("src")||au.readyState<3)return;const i=new Date().toISOString().replace(/\D/g,""),j=i.slice(0,8),b=i.slice(0,10)+String(Math.floor(i.slice(10,12)/5)*5).padStart(2,"0");
- if(unR("radio-vu","1"))hitR("appareils");if(unR("radio-jour",j))hitR("jour-"+j);if(b!==tR){tR=b;hitR("ecoute-"+b);hitR("temps-"+j)}lieuR(j)};
-/* Pays et grande ville approximatifs, une fois par jour et par appareil */
-const PR="CI BF ML SN GN TG BJ NE GH LR NG CM GA CG CD CF TD MA TN DZ FR BE CH IT ES DE GB CA US".split(" "),VR="abidjan yamoussoukro bouake daloa man biankouma danane zouan-hounien duekoue guiglo san-pedro korhogo gagnoa divo soubre abengourou odienne seguela bondoukou touba".split(" ");let gR=false;
-const lieuR=async j=>{let d="";try{d=localStorage.getItem("radio-lieu")}catch(_){}if(gR||d===j)return;gR=true;
- try{const g=await(await fetch("https://get.geojs.io/v1/ip/geo.json",{cache:"no-store"})).json();if(!g.country_code)return;try{localStorage.setItem("radio-lieu",j)}catch(_){}
-  const c=PR.includes(g.country_code)?g.country_code:"XX";hitR("pays-"+c);hitR("pays-"+j+"-"+c);
-  if(c==="CI"){const s=String(g.city||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-"),v=VR.includes(s)?s:"autres";hitR("ville-"+v);hitR("ville-"+j+"-"+v)}}catch(_){}};
-au.addEventListener("playing",compteR);setInterval(compteR,20000);
 au.addEventListener("waiting",()=>{if(!au.paused)st.textContent="Chargement…"});
 au.addEventListener("error",()=>{if(au.getAttribute("src"))fail()});
 document.querySelectorAll(".radio-btn").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();if(au.paused||!au.getAttribute("src"))start();else pl.classList.add("on")}));
