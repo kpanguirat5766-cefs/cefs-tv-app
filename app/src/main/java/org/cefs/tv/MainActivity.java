@@ -140,8 +140,10 @@ public class MainActivity extends Activity {
         afficher(Radio.etat == Radio.LECTURE || Radio.etat == Radio.CONNEXION || getIntent().getBooleanExtra("radio", false)
                 || (savedInstanceState != null && savedInstanceState.getBoolean("surRadio")));
 
-        if (savedInstanceState != null) {
-            web.restoreState(savedInstanceState);
+        // Application recréée avant la fin du premier chargement : rien à restaurer, on charge la chaîne.
+        android.webkit.WebBackForwardList page = savedInstanceState == null ? null : web.restoreState(savedInstanceState);
+        if (page != null && page.getSize() > 0) {
+            demandee = getString(R.string.cefs_url);
             hideSplash();
         } else {
             relances = 0;

@@ -28,8 +28,9 @@ adb shell am start -n $P/org.cefs.tv.MainActivity; sleep 4; cap 5-retour
 tap ongletTv; sleep 15; cap 6-tv-apres-radio; etat "retour TV (radio arretee)"
 echo "== journal"; adb logcat -d -s CEFSTV; echo "== erreurs"; adb logcat -d | grep -E "FATAL|AndroidRuntime|MediaPlayer.*rror|ForegroundService.*Exception" | tail -40
 adb shell input tap 556 198; sleep 8; cap 7-programme
-for i in 1 2 3 4 5; do adb shell pm clear $P >/dev/null; adb shell pm grant $P android.permission.POST_NOTIFICATIONS; adb logcat -c
-adb shell am start -W -n $P/org.cefs.tv.MainActivity >/dev/null; sleep 35; cap demarrage-$i; echo "demarrage $i"; adb logcat -d -s CEFSTV | grep CEFSTV; done
+for i in 1 2 3 4; do adb shell pm clear $P >/dev/null; adb shell pm grant $P android.permission.POST_NOTIFICATIONS; adb logcat -c
+case $i in 1) D=0.3; F=1.1;; 2) D=0.8; F=1.0;; 3) D=1.5; F=1.1;; 4) D=3; F=1.0;; esac
+adb shell "am start -n $P/org.cefs.tv.MainActivity; sleep $D; settings put system font_scale $F"; sleep 30; cap demarrage-$i; echo "demarrage $i"; adb logcat -d -s CEFSTV | grep CEFSTV; done
 adb shell svc wifi disable; adb shell svc data disable; sleep 3; adb shell am force-stop $P; adb shell am start -n $P/org.cefs.tv.MainActivity; sleep 12; cap sans-reseau
 adb shell svc wifi enable; adb shell svc data enable; sleep 15; tap retry; sleep 20; cap reessayer; adb logcat -d -s CEFSTV | tail -3
 echo "== fin"
