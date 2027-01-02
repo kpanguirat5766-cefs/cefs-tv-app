@@ -1,0 +1,139 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=org.cefs.tvradio/org.cefs.tv.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: org.cefs.tvradio/org.cefs.tv.MainActivity
+TotalTime: 5500
+WaitTime: 5633
+Complete
+== page TV
+01-02 11:57:46.146  1571  1831 I WebViewFactory: Loading com.google.android.webview version 124.0.6367.219 (code 636771938)
+01-02 11:57:46.147  1571  1831 V ResourcesManager: The following library key has been added: ResourcesKey{ mHash=e55c6397 mResDir=null mSplitDirs=[] mOverlayDirs=[/product/overlay/EmulationPixel6/EmulationPixel6Overlay.apk,/product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk] mLibDirs=[/data/app/~~WIQh7Byq3zdwUd8AshzELg==/com.google.android.webview-7UC9L7uEAqpEUKuMyFJr2A==/WebViewGoogle.apk,/data/app/~~NZHz9NbomqOJZ6BMFPclCQ==/com.google.android.trichromelibrary_636771938-h-KArw_0KmmKq4ndvSKHdQ==/TrichromeLibrary.apk,/system_ext/framework/androidx.window.extensions.jar] mDisplayId=0 mOverrideConfig=v35 mCompatInfo={420dpi always-compat} mLoaders=[]}
+01-02 11:57:46.227  1571  1831 D nativeloader: Configuring clns-8 for other apk /data/app/~~NZHz9NbomqOJZ6BMFPclCQ==/com.google.android.trichromelibrary_636771938-h-KArw_0KmmKq4ndvSKHdQ==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~WIQh7Byq3zdwUd8AshzELg==/com.google.android.webview-7UC9L7uEAqpEUKuMyFJr2A==/lib/x86_64:/data/app/~~WIQh7Byq3zdwUd8AshzELg==/com.google.android.webview-7UC9L7uEAqpEUKuMyFJr2A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~NZHz9NbomqOJZ6BMFPclCQ==/com.google.android.trichromelibrary_636771938-h-KArw_0KmmKq4ndvSKHdQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+01-02 11:57:46.231  1571  1831 D nativeloader: Configuring clns-9 for other apk /data/app/~~WIQh7Byq3zdwUd8AshzELg==/com.google.android.webview-7UC9L7uEAqpEUKuMyFJr2A==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~WIQh7Byq3zdwUd8AshzELg==/com.google.android.webview-7UC9L7uEAqpEUKuMyFJr2A==/lib/x86_64:/data/app/~~WIQh7Byq3zdwUd8AshzELg==/com.google.android.webview-7UC9L7uEAqpEUKuMyFJr2A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~NZHz9NbomqOJZ6BMFPclCQ==/com.google.android.trichromelibrary_636771938-h-KArw_0KmmKq4ndvSKHdQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+01-02 11:57:46.279  1571  1831 I cr_WVCFactoryProvider: Loaded version=124.0.6367.219 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+01-02 11:57:46.283  1571  1831 D nativeloader: Load /data/app/~~NZHz9NbomqOJZ6BMFPclCQ==/com.google.android.trichromelibrary_636771938-h-KArw_0KmmKq4ndvSKHdQ==/TrichromeLibrary.apk!/lib/x86_64/libmonochrome_64.so using ns clns-9 from class loader (caller=/data/app/~~WIQh7Byq3zdwUd8AshzELg==/com.google.android.webview-7UC9L7uEAqpEUKuMyFJr2A==/WebViewGoogle.apk): ok
+01-02 11:57:46.284  1571  1831 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~WIQh7Byq3zdwUd8AshzELg==/com.google.android.webview-7UC9L7uEAqpEUKuMyFJr2A==/WebViewGoogle.apk): ok
+01-02 11:57:46.471  1571  1571 I cr_LibraryLoader: Successfully loaded native library
+01-02 11:57:46.471  1571  1571 I cr_CachingUmaRecorder: Flushed 7 samples from 7 histograms, 0 samples were dropped.
+01-02 11:57:46.526  1571  3593 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-02 11:57:46.526  1571  3593 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.google.android.googlequicksearchbox/app_webview/variations_seed_new"
+01-02 11:57:46.526  1571  3593 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-02 11:57:46.527  1571  3593 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.google.android.googlequicksearchbox/app_webview/variations_seed"
+01-02 11:57:46.528  1571  1571 I cr_CombinedPProvider: #registerProvider() provider:WV.V7@ba1b080 isPolicyCacheEnabled:false policyProvidersSize:0
+01-02 11:57:46.535  1571  1571 I cr_PolicyProvider: #setManagerAndSource() 0
+01-02 11:57:46.574  1571  3593 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+01-02 11:57:46.580   555   994 D ActivityManager: sync unfroze 2558 com.google.android.webview:webview_service for 6
+01-02 11:57:46.600  1571  1571 I cr_CombinedPProvider: #linkNativeInternal() 1
+01-02 11:57:46.602  1571  1571 I cr_AppResProvider: #getApplicationRestrictionsFromUserManager() Bundle[EMPTY_PARCEL]
+01-02 11:57:46.602  1571  1571 I cr_PolicyProvider: #notifySettingsAvailable() 0
+01-02 11:57:46.602  1571  1571 I cr_CombinedPProvider: #onSettingsAvailable() 0
+01-02 11:57:46.602  1571  1571 I cr_CombinedPProvider: #flushPolicies()
+01-02 11:57:46.686   555   593 I ActivityManager: Start proc 3600:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+01-02 11:57:46.856  3600  3600 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+01-02 11:57:46.939  3600  3600 I cr_ChildProcessService: Creating new ChildProcessService pid=3600
+01-02 11:57:47.072  2558  2751 I cr_VariationsUtils: Throttling seed download job
+01-02 11:57:47.072  2558  2751 I cr_VariationsUtils: Writing new seed to app's data directory
+01-02 11:57:50.602  1571  1579 W earchbox:search: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~WIQh7Byq3zdwUd8AshzELg==/com.google.android.webview-7UC9L7uEAqpEUKuMyFJr2A==/WebViewGoogle.apk' with 2 weak references
+01-02 11:57:52.699  1340  3284 I cr_CronetLibraryLoader: Cronet version: 126.0.6452.4, arch: x86_64
+01-02 11:57:53.240  1340  3761 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@7d47c55
+01-02 11:57:56.775  1065  3337 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.legal.WebViewLicensePreferenceController
+01-02 11:57:56.791  1065  3339 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.legal.WebViewLicensePreferenceController
+01-02 11:57:57.122   555   659 D ActivityManager: freezing 2558 com.google.android.webview:webview_service
+01-02 11:58:01.094  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-02 11:58:01.094  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-02 11:58:01.094  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-02 11:58:01.094  3383  3555 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-02 11:58:01.101  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-02 11:58:01.101  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-02 11:58:01.101  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-02 11:58:01.101  3383  3555 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-02 11:58:01.101  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-02 11:58:01.101  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-02 11:58:01.101  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-02 11:58:01.101  3383  3555 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-02 11:58:01.107  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-02 11:58:01.107  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-02 11:58:01.107  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-02 11:58:01.107  3383  3555 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-02 11:58:01.108  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-02 11:58:01.108  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-02 11:58:01.108  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-02 11:58:01.108  3383  3555 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-02 11:58:01.108  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-02 11:58:01.108  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-02 11:58:01.108  3383  3555 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-02 11:58:01.108  3383  3555 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-02 11:58:01.307  3383  3555 I cr_CronetLibraryLoader: Cronet version: 126.0.6452.4, arch: x86_64
+01-02 11:58:01.756  3383  3956 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@c9c81db
+01-02 11:58:03.843  3383  3956 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@bdc46a9
+9222
+[  ]
+tap ongletRadio -> 810 2258
+tap radioBouton -> 540 1515
+== radio au premier plan
+      active=true
+      state=PlaybackState {state=PLAYING(3), position=-1, buffered position=0, speed=1.0, updated=99221, actions=519, custom actions=[], active item id=-1, error=null}
+    isForeground=true foregroundId=50 types=0x00000002 foregroundNoti=Notification(channel=cefs_radio shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|NO_CLEAR|FOREGROUND_SERVICE|NO_DISMISS color=0xffd3352a category=transport actions=1 vis=PUBLIC)
+  AudioPlaybackConfiguration piid:103 deviceId:2 type:android.media.MediaPlayer u/pid:10209/2508 state:started attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null sessionId:129 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=44100}
+== radio en arriere-plan
+      active=true
+      state=PlaybackState {state=PLAYING(3), position=-1, buffered position=0, speed=1.0, updated=99221, actions=519, custom actions=[], active item id=-1, error=null}
+    isForeground=true foregroundId=50 types=0x00000002 foregroundNoti=Notification(channel=cefs_radio shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|NO_CLEAR|FOREGROUND_SERVICE|NO_DISMISS color=0xffd3352a category=transport actions=1 vis=PUBLIC)
+  AudioPlaybackConfiguration piid:103 deviceId:2 type:android.media.MediaPlayer u/pid:10209/2508 state:started attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null sessionId:129 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=44100}
+== ecran eteint
+      active=true
+      state=PlaybackState {state=PLAYING(3), position=-1, buffered position=0, speed=1.0, updated=99221, actions=519, custom actions=[], active item id=-1, error=null}
+    isForeground=true foregroundId=50 types=0x00000002 foregroundNoti=Notification(channel=cefs_radio shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|NO_CLEAR|FOREGROUND_SERVICE|NO_DISMISS color=0xffd3352a category=transport actions=1 vis=PUBLIC)
+  AudioPlaybackConfiguration piid:103 deviceId:2 type:android.media.MediaPlayer u/pid:10209/2508 state:started attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null sessionId:129 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=44100}
+Starting: Intent { cmp=org.cefs.tvradio/org.cefs.tv.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+tap ongletTv -> 270 2258
+== retour TV (radio arretee)
+== journal
+--------- beginning of main
+01-02 11:57:31.735  2508  2508 I CEFSTV  : page affichee, relances 0
+== erreurs
+01-02 11:58:14.948  4130  4130 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:58:14.977  4130  4130 I AndroidRuntime: Using default boot image
+01-02 11:58:14.977  4130  4130 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:58:15.367  4130  4130 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 11:58:16.556  4130  4130 D AndroidRuntime: Shutting down VM
+01-02 11:58:19.929  4177  4177 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:58:19.933  4177  4177 I AndroidRuntime: Using default boot image
+01-02 11:58:19.933  4177  4177 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:58:20.013  4177  4177 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 11:58:21.030  4177  4177 D AndroidRuntime: Shutting down VM
+01-02 11:58:22.253  2508  2508 W MediaPlayer: Error setting data source via ContentResolver
+01-02 11:59:25.483  4480  4480 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 11:59:25.486  4480  4480 I AndroidRuntime: Using default boot image
+01-02 11:59:25.486  4480  4480 I AndroidRuntime: Leaving lock profiling enabled
+01-02 11:59:25.584  4480  4480 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 11:59:26.599  4480  4480 D AndroidRuntime: Shutting down VM
+Starting: Intent { cmp=org.cefs.tvradio/org.cefs.tv.MainActivity }
+demarrage 1
+01-02 11:59:54.761  4643  4643 I CEFSTV  : page affichee, relances 0
+Starting: Intent { cmp=org.cefs.tvradio/org.cefs.tv.MainActivity }
+demarrage 2
+01-02 12:00:26.526  4907  4907 I CEFSTV  : page affichee, relances 0
+Starting: Intent { cmp=org.cefs.tvradio/org.cefs.tv.MainActivity }
+tap retry -> 
+
+Exception occurred while executing 'tap':
+java.lang.IllegalArgumentException: Argument expected after "tap"
+	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
+	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:480)
+	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3193)
+	at android.os.Binder.shellCommand(Binder.java:1230)
+	at android.os.Binder.onTransact(Binder.java:1043)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1306)
+	at android.os.Binder.execTransactInternal(Binder.java:1505)
+	at android.os.Binder.execTransact(Binder.java:1444)
+--------- beginning of main
+01-02 12:00:26.526  4907  4907 I CEFSTV  : page affichee, relances 0
+01-02 12:01:01.375  5142  5142 I CEFSTV  : page affichee, relances 0
+== fin

@@ -1,0 +1,30 @@
+HTTP/2 302 
+date: Sat, 02 Jan 2027 11:55:41 GMT
+content-type: text/html; charset=utf-8
+location: https://listen.radioking.com/radio/695570/stream/760439
+access-control-allow-origin: *
+access-control-allow-credentials: true
+cf-cache-status: DYNAMIC
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=2XY8b76yk5YHZhjBU%2BiGo0OcsN5oUZ95u%2BjubQAWfIMH7ng0QhtvcPXcuypqg%2F%2FlWUiFI9EhCcwWEveKzoI4YF2hioiXXKEjDaCXeCbzNojv%2FfSl8y2PbFaQpMl1j6d7VwjM"}]}
+server: cloudflare
+cf-ray: a739937dcd51f304-IAD
+
+HTTP/2 200 
+content-type: audio/mpeg
+date: Sat, 02 Jan 2027 11:55:41 GMT
+icy-br: 128
+icy-description: La Voix du Bon Berger– La voix qui résonne au cœur de votre vie spirituelle.
+icy-genre: Popcountry
+icy-name: LA VOIX DU BON BERGER
+icy-pub: 1
+icy-url: https://centre-devangelisation-et-de-formation-sociale-1.jimdosite.com
+cache-control: no-cache, no-store
+expires: Mon, 26 Jul 1997 05:00:00 GMT
+access-control-allow-origin: *
+access-control-allow-headers: *
+access-control-allow-methods: *
+access-control-expose-headers: *
+
+/tmp/flux: MPEG ADTS, layer III, v1, 128 kbps, 44.1 kHz, JntStereo
+-rw-r--r-- 1 runner runner 310961 Jan  2 11:55 /tmp/flux
