@@ -6,7 +6,7 @@ on:
     paths-ignore: ["docs/**"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   aab:
@@ -48,3 +48,11 @@ jobs:
         with:
           name: play-store
           path: sortie
+      - name: Déposer le résultat dans la branche play-store-sortie
+        if: always()
+        run: |
+          cd sortie
+          git init -q -b play-store-sortie
+          git config user.name "CEFS TV"; git config user.email "actions@users.noreply.github.com"
+          git add -A; git commit -q -m "Version Play Store ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" play-store-sortie
