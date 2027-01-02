@@ -27,6 +27,13 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           gradle --no-daemon bundleRelease assembleDebug -Pcefs.versionCode=$((100 + ${{ github.run_number }}))
           cp app/build/outputs/bundle/release/app-release.aab sortie/non-signe.aab
+      - uses: actions/checkout@v4
+        with: { ref: main, path: ancienne }
+      - name: Application TV actuelle (comparaison)
+        working-directory: ancienne
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          gradle --no-daemon assembleDebug
       - name: Flux de la radio
         run: curl -sL -m 12 -o /tmp/flux -D sortie/flux.txt https://play.radioking.io/lavoixdubonberger || true; file /tmp/flux >> sortie/flux.txt; ls -l /tmp/flux >> sortie/flux.txt
       - name: Accélérer le téléphone virtuel

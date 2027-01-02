@@ -16,7 +16,9 @@ etat(){ echo "== $1"; adb shell dumpsys media_session | grep -A12 "CEFS Radio" |
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb logcat -c
-adb shell am start -W -n $P/org.cefs.tv.MainActivity; sleep 40; cap 1-tv
+adb shell am start -W -n $P/org.cefs.tv.MainActivity; sleep 45; cap 1-tv
+echo "== page TV"; adb logcat -d | grep -iE "chromium|cr_|WebView" | grep -v MediaSession | tail -60
+SOCK=$(adb shell cat /proc/net/unix | grep -o 'webview_devtools_remote_[0-9]*' | head -1); adb forward tcp:9222 localabstract:$SOCK; curl -s -m 10 localhost:9222/json | head -40
 tap ongletRadio; sleep 2; cap 2-radio-prete
 tap radioBouton; sleep 20; cap 3-radio-direct; etat "radio au premier plan"
 adb shell input keyevent HOME; sleep 15; etat "radio en arriere-plan"
@@ -25,6 +27,8 @@ adb shell input keyevent POWER; sleep 20; etat "ecran eteint"; adb shell input k
 adb shell am start -n $P/org.cefs.tv.MainActivity; sleep 4; cap 5-retour
 tap ongletTv; sleep 15; cap 6-tv-apres-radio; etat "retour TV (radio arretee)"
 echo "== erreurs"; adb logcat -d | grep -E "FATAL|AndroidRuntime|MediaPlayer.*rror|ForegroundService.*Exception" | tail -40
+adb install -r ancienne/app/build/outputs/apk/debug/app-debug.apk; adb shell pm grant org.cefs.tv android.permission.POST_NOTIFICATIONS
+adb shell am start -W -n org.cefs.tv/.MainActivity; sleep 45; cap 7-ancienne
 echo "== fin"
 } > sortie/essai.txt 2>&1
 exit 0
