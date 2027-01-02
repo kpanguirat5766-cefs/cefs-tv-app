@@ -160,17 +160,55 @@ public class Radio extends Service {
         if (!p.getBoolean("radioVu", false)) cles.add("appareils");
         if (!jour.equals(p.getString("radioJour", ""))) cles.add("jour-" + jour);
         cles.add("ecoute-" + t);
+        cles.add("temps-" + jour);
         p.edit().putBoolean("radioVu", true).putString("radioJour", jour).apply();
+        boolean lieu = !jour.equals(p.getString("radioLieu", ""));
         new Thread(() -> {
-            for (String k : cles) {
-                try {
-                    java.net.HttpURLConnection x = (java.net.HttpURLConnection) new java.net.URL("https://abacus.jasoncameron.dev/hit/cefstv-kpan/radio-" + k).openConnection();
-                    x.setConnectTimeout(8000); x.setReadTimeout(8000);
-                    android.util.Log.i("CEFSTV", "comptage radio " + k + " " + x.getResponseCode());
-                    x.disconnect();
-                } catch (Exception ignored) {}
-            }
+            for (String k : cles) compte(this, k);
+            if (lieu) lieu(jour);
         }).start();
+    }
+
+    private static final java.util.List<String> PAYS = java.util.Arrays.asList(
+            "CI BF ML SN GN TG BJ NE GH LR NG CM GA CG CD CF TD MA TN DZ FR BE CH IT ES DE GB CA US".split(" "));
+    private static final java.util.List<String> VILLES = java.util.Arrays.asList(
+            "abidjan yamoussoukro bouake daloa man biankouma danane zouan-hounien duekoue guiglo san-pedro korhogo gagnoa divo soubre abengourou odienne seguela bondoukou touba".split(" "));
+
+    /** Pays et grande ville approximatifs, une fois par jour : seuls des compteurs augmentent. */
+    private void lieu(String jour) {
+        try {
+            java.net.HttpURLConnection x = (java.net.HttpURLConnection) new java.net.URL("https://get.geojs.io/v1/ip/geo.json").openConnection();
+            x.setConnectTimeout(8000); x.setReadTimeout(8000);
+            java.util.Scanner lecture = new java.util.Scanner(x.getInputStream(), "UTF-8").useDelimiter("\\A");
+            org.json.JSONObject g = new org.json.JSONObject(lecture.next());
+            x.disconnect();
+            String pays = g.optString("country_code");
+            if (pays.isEmpty()) return;
+            Rappels.prefs(this).edit().putString("radioLieu", jour).apply();
+            if (!PAYS.contains(pays)) pays = "XX";
+            compte(this, "pays-" + pays); compte(this, "pays-" + jour + "-" + pays);
+            if (pays.equals("CI")) {
+                String v = java.text.Normalizer.normalize(g.optString("city"), java.text.Normalizer.Form.NFD)
+                        .replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
+                if (!VILLES.contains(v)) v = "autres";
+                compte(this, "ville-" + v); compte(this, "ville-" + jour + "-" + v);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    /** Version d'essai : rien n'est envoyé, pour ne pas fausser les statistiques. */
+    static boolean essai(Context c) {
+        return (c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+    }
+
+    private static void compte(Context c, String k) {
+        if (essai(c)) { android.util.Log.i("CEFSTV", "essai, non envoye : radio-" + k); return; }
+        try {
+            java.net.HttpURLConnection x = (java.net.HttpURLConnection) new java.net.URL("https://abacus.jasoncameron.dev/hit/cefstv-kpan/radio-" + k).openConnection();
+            x.setConnectTimeout(8000); x.setReadTimeout(8000);
+            x.getResponseCode();
+            x.disconnect();
+        } catch (Exception ignored) {}
     }
 
     /** Réseau coupé : quelques nouvelles tentatives, de plus en plus espacées, puis message d'erreur. */

@@ -256,6 +256,14 @@ public class MainActivity extends Activity {
     }
 
     private class CefsClient extends WebViewClient {
+        /** Version d'essai : les visites ne sont pas comptées. */
+        @Override
+        public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+            if (Radio.essai(MainActivity.this) && r.getUrl().toString().contains("abacus.jasoncameron.dev/hit/"))
+                return new android.webkit.WebResourceResponse("text/plain", "utf-8", new java.io.ByteArrayInputStream(new byte[0]));
+            return null;
+        }
+
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             Uri uri = request.getUrl();
