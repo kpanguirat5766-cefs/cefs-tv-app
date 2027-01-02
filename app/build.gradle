@@ -10,7 +10,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId 'org.cefs.tv'
+        applicationId 'org.cefs.tvradio'
         minSdk 24
         targetSdk 36
         versionCode cefsVersionCode
@@ -18,19 +18,10 @@ android {
         resValue 'string', 'cefs_url', cefsUrl
     }
 
-    signingConfigs {
-        release {
-            storeFile file('cefs-tv.jks')
-            storePassword 'CefsTv2026!'
-            keyAlias 'cefstv'
-            keyPassword 'CefsTv2026!'
-        }
-    }
-
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
+            // Le fichier du Play Store est signé hors du dépôt, avec une clé qui reste privée.
         }
     }
 

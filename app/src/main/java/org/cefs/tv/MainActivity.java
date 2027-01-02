@@ -45,6 +45,10 @@ public class MainActivity extends Activity {
     private long lastBackPress = 0;
     private static final int FILE_REQUEST = 42;
     private ValueCallback<Uri[]> filePathCallback;
+    private View radio;
+    private android.widget.ImageButton radioBouton;
+    private android.widget.TextView radioEtat, ongletTv, ongletRadio;
+    private boolean surRadio = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -108,9 +112,26 @@ public class MainActivity extends Activity {
         findViewById(R.id.retry).setOnClickListener(v -> {
             mainFrameFailed = false;
             error.setVisibility(View.GONE);
-            web.setVisibility(View.VISIBLE);
+            if (!surRadio) web.setVisibility(View.VISIBLE);
             web.reload();
         });
+
+        radio = findViewById(R.id.radio);
+        radioBouton = findViewById(R.id.radioBouton);
+        radioEtat = findViewById(R.id.radioEtat);
+        ongletTv = findViewById(R.id.ongletTv);
+        ongletRadio = findViewById(R.id.ongletRadio);
+        ongletTv.setOnClickListener(v -> afficher(false));
+        ongletRadio.setOnClickListener(v -> afficher(true));
+        radioBouton.setOnClickListener(v -> {
+            if (Radio.etat == Radio.LECTURE || Radio.etat == Radio.CONNEXION) Radio.stop(this);
+            else Radio.jouer(this);
+        });
+        Radio.ecouteur = this::etatRadio;
+        etatRadio(Radio.etat);
+        // Radio déjà en écoute (ou ouverte depuis sa notification) : on reste sur la radio.
+        afficher(Radio.etat == Radio.LECTURE || Radio.etat == Radio.CONNEXION || getIntent().getBooleanExtra("radio", false)
+                || (savedInstanceState != null && savedInstanceState.getBoolean("surRadio")));
 
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
@@ -120,6 +141,32 @@ public class MainActivity extends Activity {
             // Filet de sécurité : l'écran d'accueil ne reste jamais bloqué.
             splash.postDelayed(this::hideSplash, SPLASH_MAX_MS);
         }
+    }
+
+    /** Un seul son à la fois : la TV se met en pause sur la radio, la radio s'arrête sur la TV. */
+    private void afficher(boolean versRadio) {
+        surRadio = versRadio;
+        radio.setVisibility(versRadio ? View.VISIBLE : View.GONE);
+        if (versRadio) web.onPause();
+        else { Radio.stop(this); web.onResume(); }
+        if (!mainFrameFailed) web.setVisibility(versRadio ? View.INVISIBLE : View.VISIBLE);
+        colorer(ongletTv, !versRadio);
+        colorer(ongletRadio, versRadio);
+    }
+
+    private void colorer(android.widget.TextView onglet, boolean actif) {
+        int c = getColor(actif ? R.color.gold : R.color.on_studio_muted);
+        onglet.setTextColor(c);
+        onglet.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(c));
+        onglet.setSelected(actif);
+    }
+
+    private void etatRadio(int e) {
+        boolean actif = e == Radio.LECTURE || e == Radio.CONNEXION;
+        radioBouton.setImageResource(actif ? R.drawable.ic_stop : R.drawable.ic_play);
+        radioBouton.setContentDescription(getString(actif ? R.string.radio_arreter : R.string.radio_ecouter));
+        radioEtat.setText(e == Radio.LECTURE ? R.string.radio_lecture_aide : e == Radio.CONNEXION ? R.string.radio_connexion
+                : e == Radio.ERREUR ? R.string.radio_erreur : R.string.radio_pret);
     }
 
     /** Adresse à ouvrir : le lien partagé reçu, sinon la chaîne. */
@@ -136,8 +183,14 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (intent != null && intent.getBooleanExtra("radio", false)) {
+            if (customView != null) exitFullscreen();
+            afficher(true);
+            return;
+        }
         if (intent != null && intent.getData() != null) {
             if (customView != null) exitFullscreen();
+            afficher(false);
             web.loadUrl(startUrl(intent));
         }
     }
@@ -163,10 +216,7 @@ public class MainActivity extends Activity {
     private static boolean isInternal(Uri uri) {
         String host = uri.getHost();
         if (host == null) return true;
-        return host.equals("kpanguirat5766-cefs.github.io")
-                || host.equals("claude.ai") || host.endsWith(".claude.ai")
-                || host.endsWith("claudeusercontent.com")
-                || host.endsWith("anthropic.com");
+        return host.equals("kpanguirat5766-cefs.github.io");
     }
 
     private void openOutside(Uri uri) {
@@ -182,6 +232,8 @@ public class MainActivity extends Activity {
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             Uri uri = request.getUrl();
             String scheme = uri.getScheme();
+            // Version Play Store : aucune application ne se télécharge hors du Play Store.
+            if (uri.toString().contains(".apk")) return true;
             // La page caméra du direct s'ouvre dans Chrome (caméra et micro du téléphone).
             String path = uri.getPath();
             if (("http".equals(scheme) || "https".equals(scheme)) && isInternal(uri)
@@ -195,6 +247,9 @@ public class MainActivity extends Activity {
 
         @Override
         public void onPageFinished(WebView view, String url) {
+            view.evaluateJavascript("(function(){var s=document.createElement('style');"
+                    + "s.textContent='a[href*=\".apk\"],#shApk,#openApp{display:none!important}';"
+                    + "document.head.appendChild(s)})()", null);
             if (!mainFrameFailed) hideSplash();
         }
 
@@ -287,9 +342,17 @@ public class MainActivity extends Activity {
     private void handleBack() {
         if (customView != null) {
             exitFullscreen();
+        } else if (surRadio) {
+            quitter();
         } else if (web.canGoBack() && !mainFrameFailed) {
             web.goBack();
-        } else if (SystemClock.uptimeMillis() - lastBackPress < 2000) {
+        } else {
+            quitter();
+        }
+    }
+
+    private void quitter() {
+        if (SystemClock.uptimeMillis() - lastBackPress < 2000) {
             finish();
         } else {
             lastBackPress = SystemClock.uptimeMillis();
@@ -301,6 +364,7 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         web.saveState(outState);
+        outState.putBoolean("surRadio", surRadio);
     }
 
     @Override
@@ -312,11 +376,13 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        web.onResume();
+        if (!surRadio) web.onResume();
+        etatRadio(Radio.etat);
     }
 
     @Override
     protected void onDestroy() {
+        Radio.ecouteur = null;
         web.destroy();
         super.onDestroy();
     }

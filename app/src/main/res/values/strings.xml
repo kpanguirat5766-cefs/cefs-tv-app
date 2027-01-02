@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CEFS TV</string>
+    <string name="app_name">CEFS TV et Radio</string>
     <string name="tagline">La Parole qui éclaire, guérit et transforme</string>
     <string name="error_title">Pas de connexion</string>
     <string name="error_text">CEFS TV a besoin d\'Internet. Vérifiez vos données mobiles ou le Wi-Fi, puis réessayez.</string>
     <string name="retry">Réessayer</string>
-    <string name="exit_hint">Appuyez encore sur Retour pour quitter CEFS TV</string>
+    <string name="exit_hint">Appuyez encore sur Retour pour quitter l\'application</string>
+    <string name="onglet_tv">TV</string>
+    <string name="onglet_radio">Radio</string>
+    <string name="radio_url" translatable="false">https://play.radioking.io/lavoixdubonberger</string>
+    <string name="radio_nom">La Voix du Bon Berger</string>
+    <string name="radio_texte">La Parole, la louange et la prière, 24 h sur 24</string>
+    <string name="radio_canal">Commandes de la radio pendant l\'écoute</string>
+    <string name="radio_ecouter">Écouter la radio</string>
+    <string name="radio_arreter">Arrêter</string>
+    <string name="radio_pret">Appuyez pour écouter</string>
+    <string name="radio_connexion">Connexion à la radio…</string>
+    <string name="radio_lecture">En direct</string>
+    <string name="radio_lecture_aide">En direct\nVous pouvez éteindre l\'écran, la radio continue.</string>
+    <string name="radio_erreur">La radio ne répond pas. Vérifiez votre connexion, puis réessayez.</string>
 </resources>

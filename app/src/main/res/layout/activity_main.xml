@@ -4,56 +4,173 @@
     android:layout_height="match_parent"
     android:background="@color/studio">
 
-    <WebView
-        android:id="@+id/web"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <!-- Écran de connexion perdue -->
     <LinearLayout
-        android:id="@+id/error"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/studio"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="32dp"
-        android:visibility="gone">
+        android:orientation="vertical">
 
-        <ImageView
-            android:layout_width="140dp"
-            android:layout_height="140dp"
-            android:contentDescription="@string/app_name"
-            android:src="@drawable/splash_logo" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/error_title"
-            android:textColor="@color/on_studio"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            <WebView
+                android:id="@+id/web"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="@string/error_text"
-            android:textColor="@color/on_studio_muted"
-            android:textSize="16sp" />
+            <!-- Écran de connexion perdue -->
+            <LinearLayout
+                android:id="@+id/error"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/studio"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="32dp"
+                android:visibility="gone">
 
-        <Button
-            android:id="@+id/retry"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:backgroundTint="@color/onair"
-            android:paddingStart="28dp"
-            android:paddingEnd="28dp"
-            android:text="@string/retry"
-            android:textColor="#FFFFFF" />
+                <ImageView
+                    android:layout_width="140dp"
+                    android:layout_height="140dp"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/splash_logo" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/error_title"
+                    android:textColor="@color/on_studio"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="@string/error_text"
+                    android:textColor="@color/on_studio_muted"
+                    android:textSize="16sp" />
+
+                <Button
+                    android:id="@+id/retry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:backgroundTint="@color/onair"
+                    android:paddingStart="28dp"
+                    android:paddingEnd="28dp"
+                    android:text="@string/retry"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+
+            <!-- La Voix du Bon Berger -->
+            <ScrollView
+                android:id="@+id/radio"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/studio"
+                android:clickable="true"
+                android:fillViewport="true"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="28dp">
+
+                    <ImageView
+                        android:layout_width="120dp"
+                        android:layout_height="120dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_radio"
+                        android:tint="@color/gold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:text="@string/radio_nom"
+                        android:textColor="@color/on_studio"
+                        android:textSize="28sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:text="@string/radio_texte"
+                        android:textColor="@color/on_studio_muted"
+                        android:textSize="16sp" />
+
+                    <ImageButton
+                        android:id="@+id/radioBouton"
+                        android:layout_width="96dp"
+                        android:layout_height="96dp"
+                        android:layout_marginTop="36dp"
+                        android:background="@drawable/rond"
+                        android:contentDescription="@string/radio_ecouter"
+                        android:padding="22dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_play" />
+
+                    <TextView
+                        android:id="@+id/radioEtat"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:gravity="center"
+                        android:minLines="2"
+                        android:text="@string/radio_pret"
+                        android:textColor="@color/on_studio"
+                        android:textSize="16sp" />
+                </LinearLayout>
+            </ScrollView>
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:background="@color/studio_light"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/ongletTv"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?android:attr/selectableItemBackground"
+                android:drawableTop="@drawable/ic_tv"
+                android:drawablePadding="2dp"
+                android:gravity="center"
+                android:paddingTop="8dp"
+                android:paddingBottom="6dp"
+                android:text="@string/onglet_tv"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/ongletRadio"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?android:attr/selectableItemBackground"
+                android:drawableTop="@drawable/ic_radio"
+                android:drawablePadding="2dp"
+                android:gravity="center"
+                android:paddingTop="8dp"
+                android:paddingBottom="6dp"
+                android:text="@string/onglet_radio"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Écran d'accueil -->
