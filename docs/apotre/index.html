@@ -673,6 +673,12 @@ const fail=()=>{ui(false,"");st.innerHTML='Lecture impossible ici. <a href="'+LI
 const start=()=>{pl.classList.add("on");ui(true,"Connexion…");au.src=STREAM+"?t="+Date.now();const p=au.play();if(p)p.catch(fail)};
 const stop=()=>{au.pause();au.removeAttribute("src");au.load();ui(false,"En pause")};
 au.addEventListener("playing",()=>ui(true,"En direct"));
+/* Comptage anonyme des auditeurs, par appareil et par tranche de 5 minutes */
+const hitR=k=>{try{fetch("https://abacus.jasoncameron.dev/hit/cefstv-kpan/radio-"+k,{cache:"no-store",keepalive:true}).catch(()=>{})}catch(_){}};
+const unR=(k,v)=>{try{if(localStorage.getItem(k)===v)return false;localStorage.setItem(k,v)}catch(_){}return true};let tR="";
+const compteR=()=>{if(au.paused||!au.getAttribute("src")||au.readyState<3)return;const i=new Date().toISOString().replace(/\D/g,""),j=i.slice(0,8),b=i.slice(0,10)+String(Math.floor(i.slice(10,12)/5)*5).padStart(2,"0");
+ if(unR("radio-vu","1"))hitR("appareils");if(unR("radio-jour",j))hitR("jour-"+j);if(b!==tR){tR=b;hitR("ecoute-"+b)}};
+au.addEventListener("playing",compteR);setInterval(compteR,20000);
 au.addEventListener("waiting",()=>{if(!au.paused)st.textContent="Chargement…"});
 au.addEventListener("error",()=>{if(au.getAttribute("src"))fail()});
 document.querySelectorAll(".radio-btn").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();if(au.paused||!au.getAttribute("src"))start();else pl.classList.add("on")}));

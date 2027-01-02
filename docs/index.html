@@ -975,7 +975,8 @@ async function openStats(){
   const mx = Math.max(1, ...per.map(x=>x||0)), J = ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
   $("statsDays").innerHTML = per.map((x,i)=>`<div><em>${x||0}</em><i style="height:${Math.round((x||0)/mx*100)}%"></i>${J[days[i].getUTCDay()]}</div>`).join("");
 }
-$("statsAdm").addEventListener("click", ()=>{ if(isUnlocked()) return openStats(); afterPin = openStats; openPin(state.pin ? "check" : "create"); });
+/* Statistiques TV et radio : page à part, protégée par le même code */
+$("statsAdm").addEventListener("click", ()=>{ window.open("statistiques.html", "_blank"); });
 $("statsRefresh").addEventListener("click", openStats);
 function openAdd(){
   const A = state.addSpace || {};

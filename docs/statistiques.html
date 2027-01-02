@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Statistiques · CEFS TV et Radio</title>
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#F4F2F8;--card:#fff;--ink:#1D1631;--muted:#615978;--line:#DDD7EA;--tv:#D3352A;--radio:#9A6A0B}
+@media (prefers-color-scheme:dark){:root{--bg:#110D1B;--card:#1C1630;--ink:#EEE9F7;--muted:#A69EBD;--line:#33294F;--tv:#F2493D;--radio:#E0AC4A;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px 16px 48px}
+main{max-width:860px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:26px;margin:0}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:22px 0 6px}
+button,input{font:inherit}
+button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--tv);color:#fff;font-weight:600;cursor:pointer}
+#act{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--radio);outline-offset:2px}
+form{max-width:380px;display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+input{min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:18px}
+#err{color:var(--tv);font-weight:600;margin:0;min-height:1.5em}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.bloc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.bloc.tv{--c:var(--tv)}.bloc.radio{--c:var(--radio)}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.ch b{display:block;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}.ch .on b{color:var(--c)}
+.ch span,.note,th{color:var(--muted);font-size:14px}
+.barres{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:140px}
+.barres div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:13px;color:var(--muted);min-height:0}
+.barres em{font-style:normal;font-weight:600;color:var(--ink)}
+.barres i{width:100%;max-width:32px;min-height:2px;background:var(--c);border-radius:4px 4px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 0;border-top:1px solid var(--line);text-align:right;font-weight:400}td:first-child,th:first-child{text-align:left}td:last-child{font-weight:700}tr:first-child th{border:0}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Statistiques</h1><button type="button" id="act" hidden>Actualiser</button></header>
+<form id="f">
+  <label for="code">Code administrateur</label>
+  <input id="code" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required>
+  <p id="err" role="alert"></p>
+  <button id="ok">Voir les statistiques</button>
+</form>
+<div id="vue" hidden>
+  <div class="deux">
+    <section class="bloc tv"><h2>📺 CEFS TV</h2><div class="ch" id="tv"></div><h3>Visites des 7 derniers jours</h3><div class="barres" id="tvj"></div></section>
+    <section class="bloc radio"><h2>📻 La Voix du Bon Berger</h2><div class="ch" id="radio"></div><h3>Auditeurs des 7 derniers jours</h3><div class="barres" id="radioj"></div></section>
+  </div>
+  <p class="note">Chiffres anonymes, comptés par appareil. La radio est comptée depuis le 2 janvier 2027, dans l'application et sur le site de l'apôtre. L'écoute directe sur RadioKing se consulte dans votre compte RadioKing.</p>
+  <section class="bloc tv"><h2>📍 Lieux des téléspectateurs</h2><div id="lieux"></div></section>
+</div>
+</main>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),API="https://abacus.jasoncameron.dev/get/cefstv-kpan/",pause=t=>new Promise(r=>setTimeout(r,t));
+const jj=d=>d.toISOString().slice(0,10).replace(/-/g,""),p2=n=>String(n).padStart(2,"0");
+const tr=d=>jj(d)+p2(d.getUTCHours())+p2(Math.floor(d.getUTCMinutes()/5)*5);
+/* 404 = compteur jamais utilisé, donc zéro ; autre échec = inconnu */
+async function lire(k){for(let n=0;n<2;n++){try{const r=await fetch(API+k,{cache:"no-store"});if(r.ok)return +(await r.json()).value||0;if(r.status===404)return 0}catch(_){}if(!n)await pause(4000)}return null}
+const v=x=>x==null?"—":x.toLocaleString("fr-FR");
+async function bloc(id,pre){
+  const now=new Date(),jours=[];for(let i=6;i>=0;i--)jours.push(new Date(now-i*864e5));
+  const [a,b,tot,...par]=await Promise.all([pre+"ecoute-"+tr(now),pre+"ecoute-"+tr(new Date(now-3e5)),pre+"appareils",...jours.map(d=>pre+"jour-"+jj(d))].map(lire));
+  const con=par.filter(x=>x!=null),live=a==null&&b==null?null:Math.max(a||0,b||0),sem=con.length?con.reduce((x,y)=>x+y,0):null;
+  $(id).innerHTML=[[live,"en ce moment","on"],[par[6],"aujourd'hui",""],[sem,"sur 7 jours",""],[tot,"appareils au total",""]].map(x=>`<div class="${x[2]}"><b>${v(x[0])}</b><span>${x[1]}</span></div>`).join("");
+  const mx=Math.max(1,...con),J=["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
+  $(id+"j").innerHTML=par.map((x,i)=>`<div><em>${v(x)}</em><i style="height:${Math.round((x||0)/mx*92)}px"></i>${J[jours[i].getUTCDay()]}</div>`).join("");
+}
+const PAYS={CI:"Côte d'Ivoire",BF:"Burkina Faso",ML:"Mali",SN:"Sénégal",GN:"Guinée",TG:"Togo",BJ:"Bénin",NE:"Niger",GH:"Ghana",LR:"Liberia",NG:"Nigeria",CM:"Cameroun",GA:"Gabon",CG:"Congo",CD:"RD Congo",CF:"Centrafrique",TD:"Tchad",MA:"Maroc",TN:"Tunisie",DZ:"Algérie",FR:"France",BE:"Belgique",CH:"Suisse",IT:"Italie",ES:"Espagne",DE:"Allemagne",GB:"Royaume-Uni",CA:"Canada",US:"États-Unis",XX:"Autres pays"};
+const VILLES=["Abidjan","Yamoussoukro","Bouaké","Daloa","Man","Biankouma","Danané","Zouan-Hounien","Duékoué","Guiglo","San-Pédro","Korhogo","Gagnoa","Divo","Soubré","Abengourou","Odienné","Séguéla","Bondoukou","Touba"];
+const sl=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+async function lieux(tour){
+  const P=Object.entries(PAYS).map(([k,n])=>["pays-",k,n]),V=VILLES.map(n=>["ville-",sl(n),n]).concat([["ville-","autres","Autres villes"]]),R={},j=jj(new Date());
+  const tab=(t,L)=>{const l=L.filter(x=>R[x[0]+x[1]]>0).sort((a,b)=>R[b[0]+b[1]]-R[a[0]+a[1]]);return l.length?`<h3>${t}</h3><table><tr><th>Lieu</th><th>Aujourd'hui</th><th>Total</th></tr>${l.map(x=>{const a=R[x[0]+j+"-"+x[1]];return`<tr><td>${x[2]}</td><td>${a===undefined?"…":v(a)}</td><td>${v(R[x[0]+x[1]])}</td></tr>`}).join("")}</table>`:""};
+  const dessin=fin=>{$("lieux").innerHTML=(tab("Pays",P)+tab("Villes de Côte d'Ivoire",V)||(fin?'<p class="note">Aucun lieu enregistré pour le moment.</p>':""))+(fin?"":'<p class="note">Chargement des lieux, environ une minute…</p>')};
+  dessin(false);
+  const lot=async K=>{for(let i=0;i<K.length;i+=18){await pause(7000);if(tour!==T)return;const q=K.slice(i,i+18),w=await Promise.all(q.map(lire));if(tour!==T)return;q.forEach((k,n)=>R[k]=w[n]);dessin(false)}};
+  await lot([...P,...V].map(x=>x[0]+x[1]));
+  await lot([...P,...V].filter(x=>R[x[0]+x[1]]>0).map(x=>x[0]+j+"-"+x[1]));
+  if(tour===T)dessin(true);
+}
+let T=0;
+async function charger(){const t=++T;$("act").disabled=true;
+  for(const i of["tv","radio"])if(!$(i).innerHTML)$(i).innerHTML='<span>Chargement…</span>';
+  await bloc("tv","");await bloc("radio","radio-");$("act").disabled=false;lieux(t)}
+$("act").addEventListener("click",charger);
+$("f").addEventListener("submit",async e=>{e.preventDefault();const E=$("err");E.textContent="";$("ok").disabled=true;
+  try{const c=$("code").value.trim(),d=await(await fetch("data/tv.json?t="+Date.now(),{cache:"no-store"})).json();
+    const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("cefs-tv:"+c)))].map(b=>p2(b.toString(16))).join("");
+    if(h!==d.pin){E.textContent="Code incorrect.";$("code").value="";$("code").focus()}
+    else{$("f").hidden=true;$("vue").hidden=false;$("act").hidden=false;charger()}
+  }catch(_){E.textContent="Pas de connexion. Vérifiez Internet, puis réessayez."}
+  $("ok").disabled=false});
+</script>
+</body>
+</html>
