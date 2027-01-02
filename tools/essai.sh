@@ -26,8 +26,12 @@ adb shell cmd statusbar expand-notifications; sleep 3; cap 4-notification; adb s
 adb shell input keyevent POWER; sleep 20; etat "ecran eteint"; adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard
 adb shell am start -n $P/org.cefs.tv.MainActivity; sleep 4; cap 5-retour
 tap ongletTv; sleep 15; cap 6-tv-apres-radio; etat "retour TV (radio arretee)"
-echo "== erreurs"; adb logcat -d | grep -E "FATAL|AndroidRuntime|MediaPlayer.*rror|ForegroundService.*Exception" | tail -40
+echo "== journal"; adb logcat -d -s CEFSTV; echo "== erreurs"; adb logcat -d | grep -E "FATAL|AndroidRuntime|MediaPlayer.*rror|ForegroundService.*Exception" | tail -40
 adb shell input tap 556 198; sleep 8; cap 7-programme
+for i in 1 2 3 4 5; do adb shell pm clear $P >/dev/null; adb shell pm grant $P android.permission.POST_NOTIFICATIONS; adb logcat -c
+adb shell am start -W -n $P/org.cefs.tv.MainActivity >/dev/null; sleep 35; cap demarrage-$i; echo "demarrage $i"; adb logcat -d -s CEFSTV | grep CEFSTV; done
+adb shell svc wifi disable; adb shell svc data disable; sleep 3; adb shell am force-stop $P; adb shell am start -n $P/org.cefs.tv.MainActivity; sleep 12; cap sans-reseau
+adb shell svc wifi enable; adb shell svc data enable; sleep 15; tap retry; sleep 20; cap reessayer; adb logcat -d -s CEFSTV | tail -3
 echo "== fin"
 } > sortie/essai.txt 2>&1
 exit 0

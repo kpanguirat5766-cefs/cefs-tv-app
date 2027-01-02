@@ -49,6 +49,12 @@ public class MainActivity extends Activity {
     private android.widget.ImageButton radioBouton;
     private android.widget.TextView radioEtat, ongletTv, ongletRadio;
     private boolean surRadio = false;
+    // Surveillance du chargement : une page qui ne répond pas est relancée, puis l'écran « Réessayer » s'affiche.
+    private static final long ATTENTE_MS = 20000;
+    private static final int RELANCES_MAX = 2;
+    private int relances = 0;
+    private String demandee;
+    private final Runnable surveillance = this::pageBloquee;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -113,7 +119,8 @@ public class MainActivity extends Activity {
             mainFrameFailed = false;
             error.setVisibility(View.GONE);
             if (!surRadio) web.setVisibility(View.VISIBLE);
-            web.reload();
+            relances = 0;
+            charger(demandee != null ? demandee : getString(R.string.cefs_url));
         });
 
         radio = findViewById(R.id.radio);
@@ -137,7 +144,8 @@ public class MainActivity extends Activity {
             web.restoreState(savedInstanceState);
             hideSplash();
         } else {
-            web.loadUrl(startUrl(getIntent()));
+            relances = 0;
+            charger(startUrl(getIntent()));
             // Filet de sécurité : l'écran d'accueil ne reste jamais bloqué.
             splash.postDelayed(this::hideSplash, SPLASH_MAX_MS);
         }
@@ -191,7 +199,8 @@ public class MainActivity extends Activity {
         if (intent != null && intent.getData() != null) {
             if (customView != null) exitFullscreen();
             afficher(false);
-            web.loadUrl(startUrl(intent));
+            relances = 0;
+            charger(startUrl(intent));
         }
     }
 
@@ -206,7 +215,23 @@ public class MainActivity extends Activity {
                 .start(), wait);
     }
 
+    private void charger(String url) {
+        demandee = url;
+        web.removeCallbacks(surveillance);
+        web.postDelayed(surveillance, ATTENTE_MS);
+        web.loadUrl(url);
+    }
+
+    private void pageBloquee() {
+        if (mainFrameFailed) return;
+        android.util.Log.i("CEFSTV", "page sans reponse, relance " + (relances + 1));
+        web.stopLoading();
+        if (relances++ < RELANCES_MAX) charger(demandee);
+        else showError();
+    }
+
     private void showError() {
+        web.removeCallbacks(surveillance);
         mainFrameFailed = true;
         web.setVisibility(View.INVISIBLE);
         error.setVisibility(View.VISIBLE);
@@ -242,6 +267,21 @@ public class MainActivity extends Activity {
             }
             // YouTube, WhatsApp, téléphone, e-mail… s'ouvrent dans l'application adaptée.
             openOutside(uri);
+            return true;
+        }
+
+        @Override
+        public void onPageCommitVisible(WebView view, String url) {
+            web.removeCallbacks(surveillance);
+            android.util.Log.i("CEFSTV", "page affichee, relances " + relances);
+        }
+
+        /** Le moteur d'affichage s'est arrêté (mémoire pleine) : on repart proprement au lieu de planter. */
+        @Override
+        public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+            if (isFinishing()) return true;
+            finish();
+            startActivity(new Intent(MainActivity.this, MainActivity.class).putExtra("radio", surRadio));
             return true;
         }
 
@@ -385,6 +425,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         Radio.ecouteur = null;
+        web.removeCallbacks(surveillance);
         web.destroy();
         super.onDestroy();
     }
