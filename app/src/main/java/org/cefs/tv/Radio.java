@@ -39,6 +39,8 @@ public class Radio extends Service {
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private final Runnable relance = this::connecter;
+    private final Runnable comptage = this::compter;
+    private static String tranche = "";
     private MediaPlayer mp;
     private MediaSession session;
     private AudioManager audio;
@@ -143,6 +145,34 @@ public class Radio extends Service {
         } catch (Exception e) { reessayer(); }
     }
 
+    /** Comptage anonyme des auditeurs : un appareil, un jour, une tranche de 5 minutes. */
+    private void compter() {
+        h.removeCallbacks(comptage);
+        if (etat != LECTURE) return;
+        h.postDelayed(comptage, 60000);
+        java.util.Calendar c = Rappels.abidjan();
+        String jour = String.format(java.util.Locale.ROOT, "%04d%02d%02d", c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.DAY_OF_MONTH));
+        String t = jour + String.format(java.util.Locale.ROOT, "%02d%02d", c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE) / 5 * 5);
+        if (t.equals(tranche)) return;
+        tranche = t;
+        android.content.SharedPreferences p = Rappels.prefs(this);
+        java.util.List<String> cles = new java.util.ArrayList<>();
+        if (!p.getBoolean("radioVu", false)) cles.add("appareils");
+        if (!jour.equals(p.getString("radioJour", ""))) cles.add("jour-" + jour);
+        cles.add("ecoute-" + t);
+        p.edit().putBoolean("radioVu", true).putString("radioJour", jour).apply();
+        new Thread(() -> {
+            for (String k : cles) {
+                try {
+                    java.net.HttpURLConnection x = (java.net.HttpURLConnection) new java.net.URL("https://abacus.jasoncameron.dev/hit/cefstv-kpan/radio-" + k).openConnection();
+                    x.setConnectTimeout(8000); x.setReadTimeout(8000);
+                    android.util.Log.i("CEFSTV", "comptage radio " + k + " " + x.getResponseCode());
+                    x.disconnect();
+                } catch (Exception ignored) {}
+            }
+        }).start();
+    }
+
     /** Réseau coupé : quelques nouvelles tentatives, de plus en plus espacées, puis message d'erreur. */
     private void reessayer() {
         if (++essais > ESSAIS_MAX) { arreter(ERREUR); return; }
@@ -177,6 +207,7 @@ public class Radio extends Service {
         session.setPlaybackState(new PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_STOP | PlaybackState.ACTION_PLAY_PAUSE)
                 .setState(s, PlaybackState.PLAYBACK_POSITION_UNKNOWN, e == LECTURE ? 1f : 0f).build());
+        if (e == LECTURE) compter(); else h.removeCallbacks(comptage);
         if (e == LECTURE) getSystemService(NotificationManager.class).notify(NOTIF, notification());
         if (ecouteur != null) ecouteur.radio(e);
     }

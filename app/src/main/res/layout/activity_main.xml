@@ -130,6 +130,18 @@
                         android:text="@string/radio_pret"
                         android:textColor="@color/on_studio"
                         android:textSize="16sp" />
+
+                    <Button
+                        android:id="@+id/radioStats"
+                        style="?android:attr/borderlessButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:minHeight="48dp"
+                        android:text="@string/statistiques"
+                        android:textAllCaps="false"
+                        android:textColor="@color/gold"
+                        android:textSize="16sp" />
                 </LinearLayout>
             </ScrollView>
         </FrameLayout>

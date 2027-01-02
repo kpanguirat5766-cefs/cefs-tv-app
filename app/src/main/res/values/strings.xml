@@ -20,4 +20,5 @@
     <string name="radio_lecture_aide">En direct\nVous pouvez éteindre l\'écran, la radio continue.</string>
     <string name="radio_erreur">La radio ne répond pas. Vérifiez votre connexion, puis réessayez.</string>
     <string name="radio_logo">L\'apôtre Guirat Kpan au micro de La Voix du Bon Berger</string>
+    <string name="statistiques">Statistiques</string>
 </resources>

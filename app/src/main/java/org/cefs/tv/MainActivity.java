@@ -134,6 +134,7 @@ public class MainActivity extends Activity {
             if (Radio.etat == Radio.LECTURE || Radio.etat == Radio.CONNEXION) Radio.stop(this);
             else Radio.jouer(this);
         });
+        findViewById(R.id.radioStats).setOnClickListener(v -> startActivity(new Intent(this, Statistiques.class)));
         Radio.ecouteur = this::etatRadio;
         etatRadio(Radio.etat);
         // Radio déjà en écoute (ou ouverte depuis sa notification) : on reste sur la radio.
@@ -261,6 +262,10 @@ public class MainActivity extends Activity {
             String scheme = uri.getScheme();
             // Version Play Store : aucune application ne se télécharge hors du Play Store.
             if (uri.toString().contains(".apk")) return true;
+            if (uri.toString().endsWith("/statistiques.html")) {
+                startActivity(new Intent(MainActivity.this, Statistiques.class));
+                return true;
+            }
             // La page caméra du direct s'ouvre dans Chrome (caméra et micro du téléphone).
             String path = uri.getPath();
             if (("http".equals(scheme) || "https".equals(scheme)) && isInternal(uri)
@@ -290,7 +295,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageFinished(WebView view, String url) {
             view.evaluateJavascript("(function(){var s=document.createElement('style');"
-                    + "s.textContent='a[href*=\".apk\"],#shApk,#openApp,#liveAdm,#statsAdm,#addAdm{display:none!important}';"
+                    + "s.textContent='a[href*=\".apk\"],#shApk,#openApp,#liveAdm,#addAdm{display:none!important}';"
                     + "document.head.appendChild(s);"
                     + "document.querySelectorAll('footer a[href=\"confidentialite.html\"]').forEach(function(a){a.href='apotre/confidentialite.html'})"
                     + "})()", null);
