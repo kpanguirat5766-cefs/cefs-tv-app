@@ -12,7 +12,7 @@ self.addEventListener("fetch", e => {
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
   if (r.mode === "navigate" || r.destination === "document") {
     e.respondWith(fetch(r, { cache: "no-store" }).then(res => {
-      const copy = res.clone(); caches.open(CACHE).then(c => c.put("./", copy)); return res;
+      if (!r.url.includes("confidentialite")) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./", copy)); } return res;
     }).catch(() => caches.match("./")));
     return;
   }
