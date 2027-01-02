@@ -10,6 +10,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
+  if (new URL(r.url).pathname.endsWith(".apk")) return; // toujours la dernière version
   if (r.mode === "navigate" || r.destination === "document") {
     e.respondWith(fetch(r, { cache: "no-store" }).then(res => {
       if (!r.url.includes("confidentialite")) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./", copy)); } return res;
