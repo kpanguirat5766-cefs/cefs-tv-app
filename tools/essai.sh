@@ -27,8 +27,7 @@ adb shell input keyevent POWER; sleep 20; etat "ecran eteint"; adb shell input k
 adb shell am start -n $P/org.cefs.tv.MainActivity; sleep 4; cap 5-retour
 tap ongletTv; sleep 15; cap 6-tv-apres-radio; etat "retour TV (radio arretee)"
 echo "== erreurs"; adb logcat -d | grep -E "FATAL|AndroidRuntime|MediaPlayer.*rror|ForegroundService.*Exception" | tail -40
-adb install -r ancienne/app/build/outputs/apk/debug/app-debug.apk; adb shell pm grant org.cefs.tv android.permission.POST_NOTIFICATIONS
-adb shell am start -W -n org.cefs.tv/.MainActivity; sleep 45; cap 7-ancienne
+adb shell input tap 556 198; sleep 8; cap 7-programme
 echo "== fin"
 } > sortie/essai.txt 2>&1
 exit 0

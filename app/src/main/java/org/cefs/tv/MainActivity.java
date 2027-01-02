@@ -248,7 +248,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageFinished(WebView view, String url) {
             view.evaluateJavascript("(function(){var s=document.createElement('style');"
-                    + "s.textContent='a[href*=\".apk\"],#shApk,#openApp{display:none!important}';"
+                    + "s.textContent='a[href*=\".apk\"],#shApk,#openApp,#liveAdm,#statsAdm,#addAdm{display:none!important}';"
                     + "document.head.appendChild(s)})()", null);
             if (!mainFrameFailed) hideSplash();
         }
