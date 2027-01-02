@@ -47,10 +47,13 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 0;bor
 <div id="vue" hidden>
   <div class="deux">
     <section class="bloc tv"><h2>📺 CEFS TV</h2><div class="ch" id="tv"></div><h3>Visites des 7 derniers jours</h3><div class="barres" id="tvj"></div></section>
-    <section class="bloc radio"><h2>📻 La Voix du Bon Berger</h2><div class="ch" id="radio"></div><h3>Auditeurs des 7 derniers jours</h3><div class="barres" id="radioj"></div></section>
+    <section class="bloc radio"><h2>📻 La Voix du Bon Berger</h2><div class="ch" id="radio"></div><div class="ch" id="radiot" style="margin-top:14px"></div><h3>Auditeurs des 7 derniers jours</h3><div class="barres" id="radioj"></div></section>
   </div>
-  <p class="note">Chiffres anonymes, comptés par appareil. La radio est comptée depuis le 2 janvier 2027, dans l'application et sur le site de l'apôtre. L'écoute directe sur RadioKing se consulte dans votre compte RadioKing.</p>
-  <section class="bloc tv"><h2>📍 Lieux des téléspectateurs</h2><div id="lieux"></div></section>
+  <p class="note">Chiffres anonymes, comptés par appareil. La radio est comptée depuis le 2 janvier 2027 (lieux et temps d'écoute : version 1.111 de l'application), dans l'application et sur le site de l'apôtre. L'écoute directe sur RadioKing se consulte dans votre compte RadioKing.</p>
+  <div class="deux">
+    <section class="bloc tv"><h2>📍 Lieux des téléspectateurs</h2><div id="tvl"></div></section>
+    <section class="bloc radio"><h2>📍 Lieux des auditeurs</h2><div id="radiol"></div></section>
+  </div>
 </div>
 </main>
 <script>
@@ -69,13 +72,17 @@ async function bloc(id,pre){
   const mx=Math.max(1,...con),J=["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
   $(id+"j").innerHTML=par.map((x,i)=>`<div><em>${v(x)}</em><i style="height:${Math.round((x||0)/mx*92)}px"></i>${J[jours[i].getUTCDay()]}</div>`).join("");
 }
+/* Chaque appareil à l'écoute ajoute 1 par tranche de 5 minutes */
+const duree=n=>{if(n==null)return"—";const m=n*5;return m<60?m+" min":Math.floor(m/60).toLocaleString("fr-FR")+" h"+(m%60?" "+p2(m%60):"")};
+async function temps(){const now=new Date(),par=await Promise.all([0,1,2,3,4,5,6].map(i=>lire("radio-temps-"+jj(new Date(now-i*864e5))))),con=par.filter(x=>x!=null);
+  $("radiot").innerHTML=[[par[0],"d'écoute aujourd'hui"],[con.length?con.reduce((x,y)=>x+y,0):null,"d'écoute sur 7 jours"]].map(x=>`<div><b>${duree(x[0])}</b><span>${x[1]}</span></div>`).join("")}
 const PAYS={CI:"Côte d'Ivoire",BF:"Burkina Faso",ML:"Mali",SN:"Sénégal",GN:"Guinée",TG:"Togo",BJ:"Bénin",NE:"Niger",GH:"Ghana",LR:"Liberia",NG:"Nigeria",CM:"Cameroun",GA:"Gabon",CG:"Congo",CD:"RD Congo",CF:"Centrafrique",TD:"Tchad",MA:"Maroc",TN:"Tunisie",DZ:"Algérie",FR:"France",BE:"Belgique",CH:"Suisse",IT:"Italie",ES:"Espagne",DE:"Allemagne",GB:"Royaume-Uni",CA:"Canada",US:"États-Unis",XX:"Autres pays"};
 const VILLES=["Abidjan","Yamoussoukro","Bouaké","Daloa","Man","Biankouma","Danané","Zouan-Hounien","Duékoué","Guiglo","San-Pédro","Korhogo","Gagnoa","Divo","Soubré","Abengourou","Odienné","Séguéla","Bondoukou","Touba"];
 const sl=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
-async function lieux(tour){
-  const P=Object.entries(PAYS).map(([k,n])=>["pays-",k,n]),V=VILLES.map(n=>["ville-",sl(n),n]).concat([["ville-","autres","Autres villes"]]),R={},j=jj(new Date());
+async function lieux(id,pre,tour){
+  const P=Object.entries(PAYS).map(([k,n])=>[pre+"pays-",k,n]),V=VILLES.map(n=>[pre+"ville-",sl(n),n]).concat([[pre+"ville-","autres","Autres villes"]]),R={},j=jj(new Date());
   const tab=(t,L)=>{const l=L.filter(x=>R[x[0]+x[1]]>0).sort((a,b)=>R[b[0]+b[1]]-R[a[0]+a[1]]);return l.length?`<h3>${t}</h3><table><tr><th>Lieu</th><th>Aujourd'hui</th><th>Total</th></tr>${l.map(x=>{const a=R[x[0]+j+"-"+x[1]];return`<tr><td>${x[2]}</td><td>${a===undefined?"…":v(a)}</td><td>${v(R[x[0]+x[1]])}</td></tr>`}).join("")}</table>`:""};
-  const dessin=fin=>{$("lieux").innerHTML=(tab("Pays",P)+tab("Villes de Côte d'Ivoire",V)||(fin?'<p class="note">Aucun lieu enregistré pour le moment.</p>':""))+(fin?"":'<p class="note">Chargement des lieux, environ une minute…</p>')};
+  const dessin=fin=>{$(id+"l").innerHTML=(tab("Pays",P)+tab("Villes de Côte d'Ivoire",V)||(fin?'<p class="note">Aucun lieu enregistré pour le moment.</p>':""))+(fin?"":'<p class="note">Chargement des lieux, environ une minute…</p>')};
   dessin(false);
   const lot=async K=>{for(let i=0;i<K.length;i+=18){await pause(7000);if(tour!==T)return;const q=K.slice(i,i+18),w=await Promise.all(q.map(lire));if(tour!==T)return;q.forEach((k,n)=>R[k]=w[n]);dessin(false)}};
   await lot([...P,...V].map(x=>x[0]+x[1]));
@@ -85,7 +92,8 @@ async function lieux(tour){
 let T=0;
 async function charger(){const t=++T;$("act").disabled=true;
   for(const i of["tv","radio"])if(!$(i).innerHTML)$(i).innerHTML='<span>Chargement…</span>';
-  await bloc("tv","");await bloc("radio","radio-");$("act").disabled=false;lieux(t)}
+  await bloc("tv","");await pause(3000);await bloc("radio","radio-");await temps();$("act").disabled=false;
+  $("radiol").innerHTML='<p class="note">Chargement après les lieux de la TV…</p>';await lieux("tv","",t);if(t===T)await lieux("radio","radio-",t)}
 $("act").addEventListener("click",charger);
 $("f").addEventListener("submit",async e=>{e.preventDefault();const E=$("err");E.textContent="";$("ok").disabled=true;
   try{const c=$("code").value.trim(),d=await(await fetch("data/tv.json?t="+Date.now(),{cache:"no-store"})).json();
