@@ -249,7 +249,9 @@ public class MainActivity extends Activity {
         public void onPageFinished(WebView view, String url) {
             view.evaluateJavascript("(function(){var s=document.createElement('style');"
                     + "s.textContent='a[href*=\".apk\"],#shApk,#openApp,#liveAdm,#statsAdm,#addAdm{display:none!important}';"
-                    + "document.head.appendChild(s)})()", null);
+                    + "document.head.appendChild(s);"
+                    + "document.querySelectorAll('footer a[href=\"confidentialite.html\"]').forEach(function(a){a.href='apotre/confidentialite.html'})"
+                    + "})()", null);
             if (!mainFrameFailed) hideSplash();
         }
 
