@@ -21,7 +21,6 @@ echo "== page TV"; adb logcat -d | grep -iE "chromium|cr_|WebView" | grep -v Med
 SOCK=$(adb shell cat /proc/net/unix | grep -o 'webview_devtools_remote_[0-9]*' | head -1); adb forward tcp:9222 localabstract:$SOCK; curl -s -m 10 localhost:9222/json | head -40
 tap ongletRadio; sleep 2; cap 2-radio-prete
 tap radioBouton; sleep 20; cap 3-radio-direct; etat "radio au premier plan"
-tap radioStats; sleep 15; cap 31-stats; etat "statistiques ouvertes"; adb shell input keyevent BACK; sleep 2
 adb shell input keyevent HOME; sleep 15; etat "radio en arriere-plan"
 adb shell cmd statusbar expand-notifications; sleep 3; cap 4-notification; adb shell cmd statusbar collapse
 adb shell input keyevent POWER; sleep 20; etat "ecran eteint"; adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard

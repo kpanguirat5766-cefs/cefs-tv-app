@@ -52,8 +52,6 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
-        <activity android:name=".Statistiques" android:exported="false" android:label="@string/statistiques"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" />
         <!-- Radio La Voix du Bon Berger, écoute écran éteint -->
         <service android:name=".Radio" android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
