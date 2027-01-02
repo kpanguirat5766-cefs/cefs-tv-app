@@ -25,8 +25,9 @@ jobs:
         run: |
           mkdir -p sortie
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          gradle --no-daemon bundleRelease assembleDebug -Pcefs.versionCode=$((100 + ${{ github.run_number }}))
+          gradle --no-daemon bundleRelease assembleRelease assembleDebug -Pcefs.versionCode=$((100 + ${{ github.run_number }}))
           cp app/build/outputs/bundle/release/app-release.aab sortie/non-signe.aab
+          cp app/build/outputs/apk/release/app-release-unsigned.apk sortie/non-signe.apk
       - name: Flux de la radio
         run: curl -sL -m 12 -o /tmp/flux -D sortie/flux.txt https://play.radioking.io/lavoixdubonberger || true; file /tmp/flux >> sortie/flux.txt; ls -l /tmp/flux >> sortie/flux.txt
       - name: Accélérer le téléphone virtuel
